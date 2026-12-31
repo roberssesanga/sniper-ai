@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SNIPER AI | Forex Trading</title>
+<title>SNIPER AI - Forex Trading</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090d16;color:#f4f5f7;font-family:Arial,sans-serif}
@@ -20,18 +20,20 @@ select{width:100%;padding:13px;background:#0b1220;color:white;border:1px solid #
 .item small{display:block;color:#98a5b8;margin-bottom:8px}
 .value{font-weight:bold;overflow-wrap:anywhere}
 .wait{color:#f0bd4c}
-.price{font-size:30px;color:#e5b94d;font-weight:bold;margin:12px 0}
-.status{font-size:13px;color:#f0bd4c}
 .up{color:#45d49a}
 .down{color:#ff7777}
+.price{font-size:30px;color:#e5b94d;font-weight:bold;margin:12px 0}
+.status{font-size:13px;color:#f0bd4c}
 footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>SNIPER AI</h1>
 <p>Smart Analysis. Precise Entries. Better Trading.</p>
 </header>
+
 <main>
 
 <div class="card">
@@ -50,7 +52,7 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 
 <div class="card">
 <h2>LIVE GOLD PRICE</h2>
-<div class="status" id="feedStatus">Connecting to market feed...</div>
+<div class="status" id="feedStatus">Connecting...</div>
 <div class="price" id="midPrice">Waiting...</div>
 <div class="grid">
 <div class="item"><small>BID</small><span class="value" id="bid">---</span></div>
@@ -58,18 +60,37 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 <div class="item"><small>SPREAD</small><span class="value" id="spread">---</span></div>
 <div class="item"><small>FEED DIRECTION</small><span class="value" id="direction">---</span></div>
 </div>
-<p class="status" id="updated">Waiting for first price update.</p>
+<p class="status" id="updated">Waiting for price update.</p>
 </div>
 
 <div class="card">
-<h2>MARKET ANALYSIS</h2>
+<h2>M15 TREND ANALYSIS</h2>
+<div class="item">
+<small>GOLD M15 TREND</small>
+<span class="value wait" id="m15Trend">LOADING</span>
+</div>
+<div class="grid" style="margin-top:10px">
+<div class="item">
+<small>EMA 20</small>
+<span class="value" id="ema20">---</span>
+</div>
+<div class="item">
+<small>EMA 50</small>
+<span class="value" id="ema50">---</span>
+</div>
+</div>
+<p class="status" id="trendInfo">Waiting for M15 candles.</p>
+</div>
+
+<div class="card">
+<h2>M5 ENTRY ANALYSIS</h2>
 <div class="grid">
-<div class="item"><small>M15 TREND</small><span class="value wait">WAITING</span></div>
 <div class="item"><small>M5 MOMENTUM</small><span class="value wait">WAITING</span></div>
 <div class="item"><small>RSI CONFIRMATION</small><span class="value wait">WAITING</span></div>
 <div class="item"><small>MARKET STRUCTURE</small><span class="value wait">WAITING</span></div>
 <div class="item"><small>LIQUIDITY</small><span class="value wait">WAITING</span></div>
-<div class="item"><small>RETEST</small><span class="value wait">WAITING</span></div>
+<div class="item"><small>SMART RETEST</small><span class="value wait">WAITING</span></div>
+<div class="item"><small>ENTRY CONFIRMATION</small><span class="value wait">WAITING</span></div>
 </div>
 </div>
 
@@ -83,6 +104,7 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 <div class="item"><small>TAKE PROFIT 2</small><span class="value">---</span></div>
 <div class="item"><small>TAKE PROFIT 3</small><span class="value">---</span></div>
 </div>
+<p class="status">No automatic trade signal until all confirmations are developed and tested.</p>
 </div>
 
 <div class="card">
@@ -96,15 +118,13 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 </main>
 
 <script>
-const feedURL = "https://biquote.io/api/XAUUSD";
+const priceURL = "https://biquote.io/api/XAUUSD";
+const candleURL = "https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=60";
 
-async function updateGoldPrice() {
-  const status = document.getElementById("feedStatus");
-
-  try {
-    const response = await fetch(feedURL, {cache:"no-store"});
-    if (!response.ok) throw new Error("Feed returned error " + response.status);
-
+async function updatePrice(){
+  try{
+    const response = await fetch(priceURL,{cache:"no-store"});
+    if(!response.ok) throw new Error("Price feed error");
     const data = await response.json();
 
     document.getElementById("midPrice").textContent =
@@ -119,25 +139,96 @@ async function updateGoldPrice() {
     const direction = document.getElementById("direction");
     direction.textContent = data.direction || "UNKNOWN";
     direction.className = "value " +
-      (data.direction === "UP" ? "up" :
-      data.direction === "DOWN" ? "down" : "wait");
+      (data.direction==="UP"?"up":
+      data.direction==="DOWN"?"down":"wait");
 
-    status.textContent = data.stale
-      ? "Feed warning: price may be stale"
-      : "LIVE FEED CONNECTED";
+    document.getElementById("feedStatus").textContent =
+      data.stale ? "PRICE MAY BE STALE" : "LIVE FEED CONNECTED";
 
     document.getElementById("updated").textContent =
       "Last quote: " + (data.lastQuoteAt || data.timestamp || "Unknown");
 
-  } catch (error) {
-    status.textContent =
-      "Could not load price in this browser. Check feed access.";
-    document.getElementById("updated").textContent = error.message;
+  }catch(error){
+    document.getElementById("feedStatus").textContent =
+      "PRICE FEED CONNECTION ERROR";
   }
 }
 
-updateGoldPrice();
-setInterval(updateGoldPrice, 15000);
+function calculateEMA(values,period){
+  const multiplier=2/(period+1);
+  let ema=values[0];
+  for(let i=1;i<values.length;i++){
+    ema=(values[i]-ema)*multiplier+ema;
+  }
+  return ema;
+}
+
+async function updateM15(){
+  const trend=document.getElementById("m15Trend");
+  const info=document.getElementById("trendInfo");
+
+  try{
+    const response=await fetch(candleURL,{cache:"no-store"});
+    if(!response.ok) throw new Error("Candle feed error");
+
+    const data=await response.json();
+    let bars=Array.isArray(data)?data:
+      data.bars || data.candles || data.data || [];
+
+    if(!Array.isArray(bars)) throw new Error("Invalid candle data");
+
+    bars=bars.filter(c=>c.isOpen!==true && c.close!==undefined);
+
+    bars.sort((a,b)=>{
+      return new Date(a.openTime || a.time || 0) -
+             new Date(b.openTime || b.time || 0);
+    });
+
+    const closes=bars.map(c=>Number(c.close))
+      .filter(v=>Number.isFinite(v) && v>0);
+
+    if(closes.length<50) throw new Error("Waiting for 50 closed candles");
+
+    const ema20=calculateEMA(closes.slice(-50),20);
+    const ema50=calculateEMA(closes.slice(-50),50);
+    const last=closes[closes.length-1];
+
+    document.getElementById("ema20").textContent=ema20.toFixed(3);
+    document.getElementById("ema50").textContent=ema50.toFixed(3);
+
+    let result;
+    if(Math.abs(ema20-ema50)/last<0.0005){
+      result="SIDEWAYS";
+      trend.className="value wait";
+      info.textContent="EMAs are close together. No clear trend.";
+    }else if(ema20>ema50 && last>ema20){
+      result="BULLISH";
+      trend.className="value up";
+      info.textContent="EMA 20 above EMA 50; price above EMA 20.";
+    }else if(ema20<ema50 && last<ema20){
+      result="BEARISH";
+      trend.className="value down";
+      info.textContent="EMA 20 below EMA 50; price below EMA 20.";
+    }else{
+      result="MIXED";
+      trend.className="value wait";
+      info.textContent="Trend conditions are not fully aligned.";
+    }
+
+    trend.textContent=result+" TREND";
+
+  }catch(error){
+    trend.textContent="DATA WAIT";
+    trend.className="value wait";
+    info.textContent=error.message;
+  }
+}
+
+updatePrice();
+updateM15();
+setInterval(updatePrice,15000);
+setInterval(updateM15,60000);
 </script>
+
 </body>
 </html>
