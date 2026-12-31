@@ -16,10 +16,14 @@ main{padding:16px;max-width:850px;margin:auto}
 h2{font-size:17px;color:#e5b94d;margin-top:0}
 select{width:100%;padding:13px;background:#0b1220;color:white;border:1px solid #526078;border-radius:8px;font-size:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{background:#0c1422;padding:13px;border-radius:8px}
+.item{background:#0c1422;padding:13px;border-radius:8px;min-width:0}
 .item small{display:block;color:#98a5b8;margin-bottom:8px}
-.value{font-weight:bold}
+.value{font-weight:bold;overflow-wrap:anywhere}
 .wait{color:#f0bd4c}
+.price{font-size:30px;color:#e5b94d;font-weight:bold;margin:12px 0}
+.status{font-size:13px;color:#f0bd4c}
+.up{color:#45d49a}
+.down{color:#ff7777}
 footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 </style>
 </head>
@@ -29,18 +33,32 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 <p>Smart Analysis. Precise Entries. Better Trading.</p>
 </header>
 <main>
+
 <div class="card">
 <h2>FOREX MARKET</h2>
 <select id="market">
-<option>XAUUSD - GOLD</option>
-<option>EURUSD</option>
-<option>GBPUSD</option>
-<option>USDJPY</option>
-<option>AUDUSD</option>
-<option>USDCAD</option>
-<option>USDCHF</option>
-<option>NZDUSD</option>
+<option value="XAUUSD">XAUUSD - GOLD</option>
+<option value="EURUSD">EURUSD</option>
+<option value="GBPUSD">GBPUSD</option>
+<option value="USDJPY">USDJPY</option>
+<option value="AUDUSD">AUDUSD</option>
+<option value="USDCAD">USDCAD</option>
+<option value="USDCHF">USDCHF</option>
+<option value="NZDUSD">NZDUSD</option>
 </select>
+</div>
+
+<div class="card">
+<h2>LIVE GOLD PRICE</h2>
+<div class="status" id="feedStatus">Connecting to market feed...</div>
+<div class="price" id="midPrice">Waiting...</div>
+<div class="grid">
+<div class="item"><small>BID</small><span class="value" id="bid">---</span></div>
+<div class="item"><small>ASK</small><span class="value" id="ask">---</span></div>
+<div class="item"><small>SPREAD</small><span class="value" id="spread">---</span></div>
+<div class="item"><small>FEED DIRECTION</small><span class="value" id="direction">---</span></div>
+</div>
+<p class="status" id="updated">Waiting for first price update.</p>
 </div>
 
 <div class="card">
@@ -73,7 +91,53 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 <p>Demo / Paper Trading - Planned</p>
 <p>MT5 Integration - Future Development</p>
 </div>
+
 <footer>SNIPER AI | FOREX TRADING DASHBOARD</footer>
 </main>
+
+<script>
+const feedURL = "https://biquote.io/api/XAUUSD";
+
+async function updateGoldPrice() {
+  const status = document.getElementById("feedStatus");
+
+  try {
+    const response = await fetch(feedURL, {cache:"no-store"});
+    if (!response.ok) throw new Error("Feed returned error " + response.status);
+
+    const data = await response.json();
+
+    document.getElementById("midPrice").textContent =
+      Number(data.mid).toFixed(3);
+    document.getElementById("bid").textContent =
+      Number(data.bid).toFixed(3);
+    document.getElementById("ask").textContent =
+      Number(data.ask).toFixed(3);
+    document.getElementById("spread").textContent =
+      Number(data.spread).toFixed(3);
+
+    const direction = document.getElementById("direction");
+    direction.textContent = data.direction || "UNKNOWN";
+    direction.className = "value " +
+      (data.direction === "UP" ? "up" :
+      data.direction === "DOWN" ? "down" : "wait");
+
+    status.textContent = data.stale
+      ? "Feed warning: price may be stale"
+      : "LIVE FEED CONNECTED";
+
+    document.getElementById("updated").textContent =
+      "Last quote: " + (data.lastQuoteAt || data.timestamp || "Unknown");
+
+  } catch (error) {
+    status.textContent =
+      "Could not load price in this browser. Check feed access.";
+    document.getElementById("updated").textContent = error.message;
+  }
+}
+
+updateGoldPrice();
+setInterval(updateGoldPrice, 15000);
+</script>
 </body>
 </html>
