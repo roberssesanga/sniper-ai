@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SNIPER AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SNIPER AI v1.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090d16;color:#f4f5f7;font-family:Arial,sans-serif}
@@ -14,7 +14,6 @@ header p{color:#aab2c0}
 main{padding:14px;max-width:850px;margin:auto}
 .card{background:#141d2c;border:1px solid #263449;border-radius:12px;padding:16px;margin:14px 0}
 h2{font-size:17px;color:#e5b94d;margin-top:0}
-select{width:100%;padding:13px;background:#0b1220;color:white;border:1px solid #526078;border-radius:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .item{background:#0c1422;padding:13px;border-radius:8px;min-width:0}
 .item small{display:block;color:#98a5b8;margin-bottom:8px}
@@ -23,17 +22,19 @@ select{width:100%;padding:13px;background:#0b1220;color:white;border:1px solid #
 .up{color:#45d49a}
 .down{color:#ff7777}
 .price{font-size:29px;color:#e5b94d;font-weight:bold;margin:12px 0}
-.status{font-size:13px;color:#f0bd4c;line-height:1.5}
-button{padding:12px 16px;background:#d6a83d;color:#111827;border:0;border-radius:8px;font-weight:bold}
+.status{font-size:13px;color:#aab2c0;line-height:1.5}
+select,button{padding:12px;border-radius:8px}
+select{width:100%;background:#0b1220;color:white;border:1px solid #526078}
+button{background:#d6a83d;color:#111827;border:0;font-weight:bold}
 </style>
 </head>
 <body>
 <header>
 <h1>SNIPER AI</h1>
-<p>Smart Analysis. Precise Entries. Better Trading.</p>
+<p>Advanced Gold Sniper Engine v1.1</p>
 </header>
-
 <main>
+
 <div class="card">
 <h2>MARKET</h2>
 <select id="market">
@@ -51,7 +52,7 @@ button{padding:12px 16px;background:#d6a83d;color:#111827;border:0;border-radius
 <div class="item"><small>SPREAD</small><span class="value" id="spread">---</span></div>
 <div class="item"><small>FEED DIRECTION</small><span class="value" id="direction">---</span></div>
 </div>
-<p class="status" id="updated">Waiting for price update.</p>
+<p class="status" id="updated">Waiting for update.</p>
 </div>
 
 <div class="card">
@@ -68,21 +69,23 @@ button{padding:12px 16px;background:#d6a83d;color:#111827;border:0;border-radius
 </div>
 
 <div class="card">
-<h2>M5 SNIPER ENTRY ANALYSIS</h2>
+<h2>M5 SNIPER ANALYSIS</h2>
 <div class="grid">
-<div class="item"><small>M5 MOMENTUM</small><span class="value wait" id="momentum">WAITING</span></div>
-<div class="item"><small>RSI (14)</small><span class="value" id="rsi">---</span></div>
+<div class="item"><small>M5 MOMENTUM</small><span class="value" id="momentum">---</span></div>
+<div class="item"><small>RSI 14</small><span class="value" id="rsi">---</span></div>
 <div class="item"><small>EMA 20</small><span class="value" id="m5ema">---</span></div>
-<div class="item"><small>MARKET STRUCTURE</small><span class="value wait" id="structure">WAITING</span></div>
-<div class="item"><small>LIQUIDITY SWEEP</small><span class="value wait" id="liquidity">WAITING</span></div>
-<div class="item"><small>RETEST</small><span class="value wait" id="retest">WAITING</span></div>
+<div class="item"><small>ATR 14</small><span class="value" id="atr">---</span></div>
+<div class="item"><small>MARKET STRUCTURE</small><span class="value" id="structure">---</span></div>
+<div class="item"><small>LIQUIDITY SWEEP</small><span class="value" id="liquidity">---</span></div>
+<div class="item"><small>EMA RETEST</small><span class="value" id="retest">---</span></div>
+<div class="item"><small>CONFIRMATIONS</small><span class="value" id="confirmations">0/5</span></div>
 </div>
 <p class="status" id="m5Info">Waiting for candles.</p>
 </div>
 
 <div class="card">
 <h2>SNIPER TRADE SIGNAL</h2>
-<div class="price" id="signal">WAIT</div>
+<div class="price wait" id="signal">WAIT</div>
 <div class="grid">
 <div class="item"><small>ENTRY</small><span class="value" id="entry">---</span></div>
 <div class="item"><small>STOP LOSS</small><span class="value" id="sl">---</span></div>
@@ -92,14 +95,18 @@ button{padding:12px 16px;background:#d6a83d;color:#111827;border:0;border-radius
 </div>
 <p class="status" id="reason">Waiting for confirmation.</p>
 <button onclick="runAnalysis()">REFRESH ANALYSIS</button>
-<p class="status">Signals are based on closed candles. Always review before trading.</p>
+</div>
+
+<div class="card">
+<h2>RISK MANAGEMENT</h2>
+<p class="status">Stop Loss uses 1.5 × ATR. Take Profits use 1R, 2R and 3R. These are analytical levels, not guaranteed execution prices.</p>
+<p class="status">Always check spread, lot size, account balance and risk before trading.</p>
 </div>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
 let marketData=null;
-let m15Result="WAIT";
 let busy=false;
 
 function fmt(n){
@@ -108,16 +115,22 @@ function fmt(n){
 
 async function getJSON(url){
  const r=await fetch(url,{cache:"no-store"});
- if(!r.ok) throw new Error("Data connection error "+r.status);
- return await r.json();
+ if(!r.ok)throw Error("Connection error "+r.status);
+ return r.json();
 }
 
 function getBars(data){
- let bars=Array.isArray(data)?data:
+ const list=Array.isArray(data)?data:
  (data.bars||data.candles||data.data||[]);
- return bars
- .filter(b=>b.isOpen!==true && b.close!==undefined)
- .sort((a,b)=>Number(a.openTime||a.time)-Number(b.openTime||b.time));
+ return list.filter(b=>
+ b.isOpen!==true &&
+ Number.isFinite(Number(b.open)) &&
+ Number.isFinite(Number(b.high)) &&
+ Number.isFinite(Number(b.low)) &&
+ Number.isFinite(Number(b.close))
+ ).sort((a,b)=>
+ Number(a.openTime||a.time||0)-
+ Number(b.openTime||b.time||0));
 }
 
 function ema(values,period){
@@ -129,126 +142,179 @@ function ema(values,period){
  return result;
 }
 
-function rsi(values,period=14){
- if(values.length<=period)return 50;
+function calculateRSI(values){
  let gain=0,loss=0;
- for(let i=values.length-period;i<values.length;i++){
+ for(let i=values.length-14;i<values.length;i++){
   const change=values[i]-values[i-1];
   if(change>0)gain+=change;
   else loss-=change;
  }
  if(loss===0)return 100;
- return 100-(100/(1+gain/loss));
+ if(gain===0)return 0;
+ return 100-100/(1+gain/loss);
+}
+
+function calculateATR(bars){
+ let total=0;
+ for(let i=bars.length-14;i<bars.length;i++){
+  const b=bars[i],prev=bars[i-1];
+  const high=Number(b.high);
+  const low=Number(b.low);
+  const close=Number(prev.close);
+  total+=Math.max(
+   high-low,
+   Math.abs(high-close),
+   Math.abs(low-close)
+  );
+ }
+ return total/14;
 }
 
 async function updatePrice(){
  const d=await getJSON("https://biquote.io/api/XAUUSD");
+ const mid=Number(d.mid);
+ const b=Number(d.bid);
+ const a=Number(d.ask);
+ if(!Number.isFinite(mid)||!Number.isFinite(b)||!Number.isFinite(a))
+ throw Error("Invalid price data");
  marketData=d;
- $("midPrice").textContent=fmt(d.mid);
- $("bid").textContent=fmt(d.bid);
- $("ask").textContent=fmt(d.ask);
- $("spread").textContent=fmt(d.spread);
+ $("midPrice").textContent=fmt(mid);
+ $("bid").textContent=fmt(b);
+ $("ask").textContent=fmt(a);
+ $("spread").textContent=fmt(a-b);
  $("direction").textContent=d.direction||"LIVE";
- $("feedStatus").textContent=d.stale?"PRICE MAY BE STALE":"LIVE PRICE CONNECTED";
+ $("feedStatus").textContent="LIVE PRICE CONNECTED";
  $("updated").textContent="Last update: "+new Date().toLocaleTimeString();
 }
 
 async function analyseM15(symbol){
  const data=await getJSON(
- "https://biquote.io/api/"+symbol+"/ohlc?interval=15m&limit=60"
+ "https://biquote.io/api/"+symbol+"/ohlc?interval=15m&limit=100"
  );
  const bars=getBars(data);
- if(bars.length<50)throw new Error("Not enough M15 candles.");
-
+ if(bars.length<50)throw Error("Insufficient closed M15 candles");
  const closes=bars.map(b=>Number(b.close));
- const e20=ema(closes.slice(-50),20);
- const e50=ema(closes.slice(-50),50);
- const current=closes[closes.length-1];
+ const e20=ema(closes,20);
+ const e50=ema(closes,50);
+ const last=closes[closes.length-1];
+
+ let trend="RANGE";
+ if(e20>e50&&last>e20)trend="BULLISH";
+ else if(e20<e50&&last<e20)trend="BEARISH";
 
  $("ema20").textContent=fmt(e20);
  $("ema50").textContent=fmt(e50);
-
- m15Result="RANGE";
- if(e20>e50 && current>e20)m15Result="BULLISH";
- else if(e20<e50 && current<e20)m15Result="BEARISH";
-
- $("m15Trend").textContent=m15Result;
+ $("m15Trend").textContent=trend;
  $("m15Trend").className="value "+
- (m15Result==="BULLISH"?"up":
- m15Result==="BEARISH"?"down":"wait");
-
- $("m15Info").textContent="Based on EMA 20, EMA 50 and latest closed candle.";
+ (trend==="BULLISH"?"up":trend==="BEARISH"?"down":"wait");
+ $("m15Info").textContent=
+ "Based on "+bars.length+" available closed candles.";
+ return trend;
 }
 
-async function analyseM5(symbol){
+async function analyseM5(symbol,trend){
  const data=await getJSON(
  "https://biquote.io/api/"+symbol+"/ohlc?interval=5m&limit=100"
  );
  const bars=getBars(data);
- if(bars.length<25)throw new Error("Not enough M5 candles.");
+ if(bars.length<50)throw Error("Insufficient closed M5 candles");
 
  const closes=bars.map(b=>Number(b.close));
- const current=closes[closes.length-1];
- const previous=closes[closes.length-2];
- const e20=ema(closes.slice(-50),20);
- const rv=rsi(closes,14);
+ const last=bars[bars.length-1];
+ const previous=bars[bars.length-2];
+ const current=Number(last.close);
+ const e20=ema(closes,20);
+ const rv=calculateRSI(closes);
+ const atr=calculateATR(bars);
+
+ if(!Number.isFinite(atr)||atr<=0)
+ throw Error("Invalid ATR data");
 
  let momentum="MIXED";
- if(current>previous && current>e20)momentum="BULLISH";
- else if(current<previous && current<e20)momentum="BEARISH";
+ if(current>Number(previous.close)&&current>e20)
+ momentum="BULLISH";
+ else if(current<Number(previous.close)&&current<e20)
+ momentum="BEARISH";
 
  $("momentum").textContent=momentum;
  $("momentum").className="value "+
  (momentum==="BULLISH"?"up":
  momentum==="BEARISH"?"down":"wait");
-
  $("rsi").textContent=rv.toFixed(1);
  $("m5ema").textContent=fmt(e20);
+ $("atr").textContent=fmt(atr);
 
  const recent=bars.slice(-11,-1);
  const priorHigh=Math.max(...recent.map(b=>Number(b.high)));
  const priorLow=Math.min(...recent.map(b=>Number(b.low)));
- const lastBar=bars[bars.length-1];
- const lastHigh=Number(lastBar.high);
- const lastLow=Number(lastBar.low);
 
  let structure="RANGE";
  if(current>priorHigh)structure="BREAKOUT UP";
  else if(current<priorLow)structure="BREAKOUT DOWN";
+
  $("structure").textContent=structure;
 
  let sweep="NOT DETECTED";
- if(lastLow<priorLow && current>priorLow)sweep="LOW SWEEP";
- else if(lastHigh>priorHigh && current<priorHigh)sweep="HIGH SWEEP";
+ if(Number(last.low)<priorLow&&current>priorLow)
+ sweep="LOW SWEEP";
+ else if(Number(last.high)>priorHigh&&current<priorHigh)
+ sweep="HIGH SWEEP";
  $("liquidity").textContent=sweep;
 
- const volatility=closes.slice(-15).reduce((sum,v,i,a)=>
- i===0?sum:sum+Math.abs(v-a[i-1]),0)/14;
+ const tolerance=atr*0.25;
+ const bullishRetest=
+ trend==="BULLISH"&&
+ Number(last.low)<=e20+tolerance&&
+ current>e20&&
+ current>Number(last.open);
 
- const retest=Math.abs(current-e20)<=volatility*0.5;
- $("retest").textContent=retest?"EMA20 NEAR":"NOT DETECTED";
+ const bearishRetest=
+ trend==="BEARISH"&&
+ Number(last.high)>=e20-tolerance&&
+ current<e20&&
+ current<Number(last.open);
 
+ const retest=bullishRetest?"BULLISH RETEST":
+ bearishRetest?"BEARISH RETEST":"NOT DETECTED";
+ $("retest").textContent=retest;
+
+ const direction=
+ trend==="BULLISH"?"BUY":
+ trend==="BEARISH"?"SELL":null;
+
+ const momentumPass=
+ (direction==="BUY"&&momentum==="BULLISH")||
+ (direction==="SELL"&&momentum==="BEARISH");
+
+ const rsiPass=
+ (direction==="BUY"&&rv>=50&&rv<70)||
+ (direction==="SELL"&&rv<=50&&rv>30);
+
+ const retestPass=
+ (direction==="BUY"&&bullishRetest)||
+ (direction==="SELL"&&bearishRetest);
+
+ const sweepPass=
+ (direction==="BUY"&&sweep==="LOW SWEEP")||
+ (direction==="SELL"&&sweep==="HIGH SWEEP");
+
+ const trendPass=!!direction&&trend!=="RANGE";
+ const passes=[
+ trendPass,momentumPass,rsiPass,retestPass,sweepPass
+ ].filter(Boolean).length;
+
+ $("confirmations").textContent=passes+"/5";
  $("m5Info").textContent=
- "M5 momentum and structure calculated from closed candles.";
+ "Trend, momentum, RSI, retest and liquidity checked on available closed candles.";
 
- let direction=null;
- if(m15Result==="BULLISH" && momentum==="BULLISH" &&
- rv>=50 && rv<70)direction="BUY";
- if(m15Result==="BEARISH" && momentum==="BEARISH" &&
- rv<=50 && rv>30)direction="SELL";
-
- const confirmedSweep=
- direction==="BUY"?sweep==="LOW SWEEP":
- direction==="SELL"?sweep==="HIGH SWEEP":false;
-
- if(!direction||!confirmedSweep||!volatility||!retest){
- showWait("Trend, momentum, RSI, retest and liquidity must agree.");
+ if(passes!==5){
+ showWait("Waiting for all five confirmations. No trade signal.");
  return;
  }
 
  const entry=direction==="BUY"?
  Number(marketData.ask):Number(marketData.bid);
- const risk=volatility*1.5;
+ const risk=atr*1.5;
  const sign=direction==="BUY"?1:-1;
 
  $("signal").textContent=direction+" SETUP";
@@ -259,7 +325,7 @@ async function analyseM5(symbol){
  $("tp2").textContent=fmt(entry+sign*risk*2);
  $("tp3").textContent=fmt(entry+sign*risk*3);
  $("reason").textContent=
- "Programmed confirmations passed. Review manually before trading.";
+ "All five confirmations passed. Review manually before trading.";
 }
 
 function showWait(message){
@@ -274,12 +340,12 @@ function showWait(message){
 async function runAnalysis(){
  if(busy)return;
  busy=true;
- showWait("Analysing closed candles...");
+ showWait("Analysing market...");
  try{
   const symbol=$("market").value;
   await updatePrice();
-  await analyseM15(symbol);
-  await analyseM5(symbol);
+  const trend=await analyseM15(symbol);
+  await analyseM5(symbol,trend);
  }catch(e){
   showWait("Analysis unavailable: "+e.message);
   $("m15Info").textContent=e.message;
