@@ -4,14 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SNIPER AI - Forex Trading</title>
+<title>SNIPER AI Forex Engine</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090d16;color:#f4f5f7;font-family:Arial,sans-serif}
 header{padding:22px 16px;background:#111827;border-bottom:2px solid #d6a83d}
 header h1{margin:0;color:#e5b94d;letter-spacing:2px}
-header p{color:#aab2c0;margin-bottom:0}
-main{padding:16px;max-width:850px;margin:auto}
+header p{color:#aab2c0}
+main{padding:14px;max-width:850px;margin:auto}
 .card{background:#141d2c;border:1px solid #26354a;border-radius:12px;padding:16px;margin:14px 0}
 h2{font-size:17px;color:#e5b94d;margin-top:0}
 select{width:100%;padding:13px;background:#0b1220;color:white;border:1px solid #526078;border-radius:8px;font-size:16px}
@@ -22,20 +22,18 @@ select{width:100%;padding:13px;background:#0b1220;color:white;border:1px solid #
 .wait{color:#f0bd4c}
 .up{color:#45d49a}
 .down{color:#ff7777}
-.price{font-size:30px;color:#e5b94d;font-weight:bold;margin:12px 0}
-.status{font-size:13px;color:#f0bd4c}
-footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
+.price{font-size:29px;color:#e5b94d;font-weight:bold;margin:12px 0}
+.status{font-size:13px;color:#f0bd4c;line-height:1.5}
+button{padding:11px 16px;background:#d6a83d;color:#111827;border:0;border-radius:8px;font-weight:bold}
 </style>
 </head>
 <body>
-
 <header>
 <h1>SNIPER AI</h1>
 <p>Smart Analysis. Precise Entries. Better Trading.</p>
 </header>
 
 <main>
-
 <div class="card">
 <h2>FOREX MARKET</h2>
 <select id="market">
@@ -51,7 +49,7 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 </div>
 
 <div class="card">
-<h2>LIVE GOLD PRICE</h2>
+<h2>LIVE MARKET PRICE</h2>
 <div class="status" id="feedStatus">Connecting...</div>
 <div class="price" id="midPrice">Waiting...</div>
 <div class="grid">
@@ -64,171 +62,281 @@ footer{text-align:center;color:#8792a3;padding:25px;font-size:12px}
 </div>
 
 <div class="card">
-<h2>M15 TREND ANALYSIS</h2>
+<h2>M15 TREND CONFIRMATION</h2>
 <div class="item">
-<small>GOLD M15 TREND</small>
+<small>15-MINUTE TREND</small>
 <span class="value wait" id="m15Trend">LOADING</span>
 </div>
 <div class="grid" style="margin-top:10px">
-<div class="item">
-<small>EMA 20</small>
-<span class="value" id="ema20">---</span>
+<div class="item"><small>EMA 20</small><span class="value" id="ema20">---</span></div>
+<div class="item"><small>EMA 50</small><span class="value" id="ema50">---</span></div>
 </div>
-<div class="item">
-<small>EMA 50</small>
-<span class="value" id="ema50">---</span>
-</div>
-</div>
-<p class="status" id="trendInfo">Waiting for M15 candles.</p>
+<p class="status" id="m15Info">Waiting for candles.</p>
 </div>
 
 <div class="card">
-<h2>M5 ENTRY ANALYSIS</h2>
+<h2>M5 SNIPER ENTRY ANALYSIS</h2>
 <div class="grid">
-<div class="item"><small>M5 MOMENTUM</small><span class="value wait">WAITING</span></div>
-<div class="item"><small>RSI CONFIRMATION</small><span class="value wait">WAITING</span></div>
-<div class="item"><small>MARKET STRUCTURE</small><span class="value wait">WAITING</span></div>
-<div class="item"><small>LIQUIDITY</small><span class="value wait">WAITING</span></div>
-<div class="item"><small>SMART RETEST</small><span class="value wait">WAITING</span></div>
-<div class="item"><small>ENTRY CONFIRMATION</small><span class="value wait">WAITING</span></div>
+<div class="item"><small>M5 MOMENTUM</small><span class="value wait" id="momentum">WAITING</span></div>
+<div class="item"><small>RSI (14)</small><span class="value wait" id="rsi">---</span></div>
+<div class="item"><small>EMA 20</small><span class="value" id="m5ema">---</span></div>
+<div class="item"><small>MARKET STRUCTURE</small><span class="value wait" id="structure">WAITING</span></div>
+<div class="item"><small>LIQUIDITY SWEEP</small><span class="value wait" id="liquidity">WAITING</span></div>
+<div class="item"><small>RETEST</small><span class="value wait" id="retest">WAITING</span></div>
 </div>
+<p class="status" id="m5Info">Waiting for M5 candle data.</p>
 </div>
 
 <div class="card">
 <h2>SNIPER TRADE SETUP</h2>
-<div class="grid">
-<div class="item"><small>SIGNAL</small><span class="value wait">WAIT</span></div>
-<div class="item"><small>ENTRY</small><span class="value">---</span></div>
-<div class="item"><small>STOP LOSS</small><span class="value">---</span></div>
-<div class="item"><small>TAKE PROFIT 1</small><span class="value">---</span></div>
-<div class="item"><small>TAKE PROFIT 2</small><span class="value">---</span></div>
-<div class="item"><small>TAKE PROFIT 3</small><span class="value">---</span></div>
+<div class="item">
+<small>TRADE SIGNAL</small>
+<span class="value wait" id="signal">WAIT</span>
 </div>
-<p class="status">No automatic trade signal until all confirmations are developed and tested.</p>
+<div class="grid" style="margin-top:10px">
+<div class="item"><small>ENTRY</small><span class="value" id="entry">---</span></div>
+<div class="item"><small>STOP LOSS</small><span class="value" id="sl">---</span></div>
+<div class="item"><small>TAKE PROFIT 1</small><span class="value" id="tp1">---</span></div>
+<div class="item"><small>TAKE PROFIT 2</small><span class="value" id="tp2">---</span></div>
+<div class="item"><small>TAKE PROFIT 3</small><span class="value" id="tp3">---</span></div>
+</div>
+<p class="status" id="reason">Waiting for all confirmations.</p>
+<p class="status">Analysis only. No real trades are placed.</p>
 </div>
 
 <div class="card">
 <h2>TRADING MODES</h2>
-<p>Manual Trading - Planned</p>
-<p>Demo / Paper Trading - Planned</p>
-<p>MT5 Integration - Future Development</p>
+<p>Manual trading: planned</p>
+<p>Demo / paper trading: planned</p>
+<p>MT5 connection: future development</p>
 </div>
 
-<footer>SNIPER AI | FOREX TRADING DASHBOARD</footer>
+<div class="card">
+<button onclick="runAnalysis()">REFRESH ANALYSIS</button>
+<p class="status">Prices refresh automatically. Analysis uses closed candles only.</p>
+</div>
+
 </main>
 
 <script>
-const priceURL = "https://biquote.io/api/XAUUSD";
-const candleURL = "https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=60";
+const $ = id => document.getElementById(id);
+let marketData = null;
+let m15Result = "WAIT";
+
+function fmt(n){
+  return Number(n).toFixed(3);
+}
+
+async function getJSON(url){
+  const r = await fetch(url,{cache:"no-store"});
+  if(!r.ok) throw new Error("Feed HTTP "+r.status);
+  return await r.json();
+}
+
+function getBars(data){
+  let b = Array.isArray(data) ? data :
+    data.bars || data.candles || data.data || [];
+  if(!Array.isArray(b)) throw new Error("Candle format not recognised");
+
+  return b.filter(c =>
+    c.close !== undefined &&
+    Number.isFinite(Number(c.close)) &&
+    c.isOpen !== true
+  ).sort((a,b)=>
+    new Date(a.openTime || a.time || 0) -
+    new Date(b.openTime || b.time || 0)
+  );
+}
+
+function ema(values,period){
+  let k=2/(period+1), result=values[0];
+  for(let i=1;i<values.length;i++)
+    result=values[i]*k+result*(1-k);
+  return result;
+}
+
+function rsi(values,period=14){
+  if(values.length<period+1) return null;
+  let gains=0,losses=0;
+  for(let i=values.length-period;i<values.length;i++){
+    let change=values[i]-values[i-1];
+    if(change>0) gains+=change;
+    else losses-=change;
+  }
+  if(losses===0) return 100;
+  return 100-(100/(1+(gains/period)/(losses/period)));
+}
+
+function atr(bars,period=14){
+  if(bars.length<period+1) return null;
+  let total=0;
+  for(let i=bars.length-period;i<bars.length;i++){
+    let h=Number(bars[i].high);
+    let l=Number(bars[i].low);
+    let previous=Number(bars[i-1].close);
+    total+=Math.max(h-l,Math.abs(h-previous),Math.abs(l-previous));
+  }
+  return total/period;
+}
 
 async function updatePrice(){
   try{
-    const response = await fetch(priceURL,{cache:"no-store"});
-    if(!response.ok) throw new Error("Price feed error");
-    const data = await response.json();
-
-    document.getElementById("midPrice").textContent =
-      Number(data.mid).toFixed(3);
-    document.getElementById("bid").textContent =
-      Number(data.bid).toFixed(3);
-    document.getElementById("ask").textContent =
-      Number(data.ask).toFixed(3);
-    document.getElementById("spread").textContent =
-      Number(data.spread).toFixed(3);
-
-    const direction = document.getElementById("direction");
-    direction.textContent = data.direction || "UNKNOWN";
-    direction.className = "value " +
-      (data.direction==="UP"?"up":
-      data.direction==="DOWN"?"down":"wait");
-
-    document.getElementById("feedStatus").textContent =
-      data.stale ? "PRICE MAY BE STALE" : "LIVE FEED CONNECTED";
-
-    document.getElementById("updated").textContent =
-      "Last quote: " + (data.lastQuoteAt || data.timestamp || "Unknown");
-
-  }catch(error){
-    document.getElementById("feedStatus").textContent =
-      "PRICE FEED CONNECTION ERROR";
+    const symbol=$("market").value;
+    const d=await getJSON("https://biquote.io/api/"+symbol);
+    marketData=d;
+    $("midPrice").textContent=fmt(d.mid);
+    $("bid").textContent=fmt(d.bid);
+    $("ask").textContent=fmt(d.ask);
+    $("spread").textContent=fmt(d.spread);
+    $("direction").textContent=d.direction || "UNKNOWN";
+    $("feedStatus").textContent=d.stale ?
+      "WARNING: STALE PRICE" : "LIVE FEED CONNECTED";
+    $("updated").textContent="Last quote: "+
+      (d.lastQuoteAt || d.timestamp || "Unknown");
+  }catch(e){
+    $("feedStatus").textContent="PRICE FEED ERROR";
+    $("updated").textContent=e.message;
   }
 }
 
-function calculateEMA(values,period){
-  const multiplier=2/(period+1);
-  let ema=values[0];
-  for(let i=1;i<values.length;i++){
-    ema=(values[i]-ema)*multiplier+ema;
-  }
-  return ema;
+async function analyseM15(symbol){
+  const d=await getJSON(
+    "https://biquote.io/api/"+symbol+"/ohlc?interval=15m&limit=80"
+  );
+  const bars=getBars(d);
+  if(bars.length<50) throw new Error("Not enough M15 candles");
+
+  const closes=bars.map(b=>Number(b.close));
+  const e20=ema(closes.slice(-50),20);
+  const e50=ema(closes.slice(-50),50);
+  const last=closes[closes.length-1];
+
+  $("ema20").textContent=fmt(e20);
+  $("ema50").textContent=fmt(e50);
+
+  if(e20>e50 && last>e20) m15Result="BULLISH";
+  else if(e20<e50 && last<e20) m15Result="BEARISH";
+  else m15Result="MIXED";
+
+  $("m15Trend").textContent=m15Result;
+  $("m15Trend").className="value "+
+    (m15Result==="BULLISH"?"up":
+     m15Result==="BEARISH"?"down":"wait");
+
+  $("m15Info").textContent=
+    "Based on EMA 20, EMA 50 and the latest closed candle.";
 }
 
-async function updateM15(){
-  const trend=document.getElementById("m15Trend");
-  const info=document.getElementById("trendInfo");
+async function analyseM5(symbol){
+  const d=await getJSON(
+    "https://biquote.io/api/"+symbol+"/ohlc?interval=5m&limit=80"
+  );
+  const bars=getBars(d);
+  if(bars.length<30) throw new Error("Not enough M5 candles");
 
+  const closes=bars.map(b=>Number(b.close));
+  const e20=ema(closes.slice(-50),20);
+  const current=closes[closes.length-1];
+  const previous=closes[closes.length-2];
+  const rv=rsi(closes);
+  const volatility=atr(bars);
+
+  $("m5ema").textContent=fmt(e20);
+  $("rsi").textContent=rv===null?"---":rv.toFixed(1);
+
+  let momentum="MIXED";
+  if(current>e20 && current>previous) momentum="BULLISH";
+  if(current<e20 && current<previous) momentum="BEARISH";
+
+  $("momentum").textContent=momentum;
+  $("momentum").className="value "+
+    (momentum==="BULLISH"?"up":
+     momentum==="BEARISH"?"down":"wait");
+
+  const recent=bars.slice(-11,-1);
+  const priorHigh=Math.max(...recent.map(b=>Number(b.high)));
+  const priorLow=Math.min(...recent.map(b=>Number(b.low)));
+  const lastBar=bars[bars.length-1];
+  const lastHigh=Number(lastBar.high);
+  const lastLow=Number(lastBar.low);
+
+  let structure="RANGE";
+  if(current>priorHigh) structure="BREAKOUT UP";
+  else if(current<priorLow) structure="BREAKOUT DOWN";
+
+  $("structure").textContent=structure;
+
+  let sweep="NOT DETECTED";
+  if(lastLow<priorLow && current>priorLow) sweep="LOW SWEEP";
+  else if(lastHigh>priorHigh && current<priorHigh) sweep="HIGH SWEEP";
+  $("liquidity").textContent=sweep;
+
+  const previousBar=bars[bars.length-2];
+  const retest=Math.abs(current-e20)<=volatility*0.25 &&
+    Number(previousBar.close)!==0;
+  $("retest").textContent=retest?"EMA20 NEAR":"NOT DETECTED";
+
+  $("m5Info").textContent=
+    "M5 momentum and structure calculated from closed candles.";
+
+  let direction=null;
+  if(m15Result==="BULLISH" && momentum==="BULLISH" &&
+     rv>=50 && rv<70) direction="BUY";
+  if(m15Result==="BEARISH" && momentum==="BEARISH" &&
+     rv<=50 && rv>30) direction="SELL";
+
+  const confirmedSweep=
+    direction==="BUY" ? sweep==="LOW SWEEP" :
+    direction==="SELL" ? sweep==="HIGH SWEEP" : false;
+
+  if(!direction || !confirmedSweep || !volatility || !retest){
+    showWait("Trend, momentum, RSI, retest and liquidity must agree.");
+    return;
+  }
+
+  const entry=direction==="BUY" ?
+    Number(marketData.ask) : Number(marketData.bid);
+  const risk=volatility*1.5;
+  const sign=direction==="BUY"?1:-1;
+
+  $("signal").textContent=direction+" SETUP";
+  $("signal").className="value "+(direction==="BUY"?"up":"down");
+  $("entry").textContent=fmt(entry);
+  $("sl").textContent=fmt(entry-sign*risk);
+  $("tp1").textContent=fmt(entry+sign*risk);
+  $("tp2").textContent=fmt(entry+sign*risk*2);
+  $("tp3").textContent=fmt(entry+sign*risk*3);
+  $("reason").textContent=
+    "All programmed checks passed. Review manually before trading.";
+}
+
+function showWait(message){
+  $("signal").textContent="WAIT";
+  $("signal").className="value wait";
+  ["entry","sl","tp1","tp2","tp3"].forEach(id=>{
+    $(id).textContent="---";
+  });
+  $("reason").textContent=message;
+}
+
+async function runAnalysis(){
+  const symbol=$("market").value;
+  showWait("Analysing closed candles...");
   try{
-    const response=await fetch(candleURL,{cache:"no-store"});
-    if(!response.ok) throw new Error("Candle feed error");
-
-    const data=await response.json();
-    let bars=Array.isArray(data)?data:
-      data.bars || data.candles || data.data || [];
-
-    if(!Array.isArray(bars)) throw new Error("Invalid candle data");
-
-    bars=bars.filter(c=>c.isOpen!==true && c.close!==undefined);
-
-    bars.sort((a,b)=>{
-      return new Date(a.openTime || a.time || 0) -
-             new Date(b.openTime || b.time || 0);
-    });
-
-    const closes=bars.map(c=>Number(c.close))
-      .filter(v=>Number.isFinite(v) && v>0);
-
-    if(closes.length<50) throw new Error("Waiting for 50 closed candles");
-
-    const ema20=calculateEMA(closes.slice(-50),20);
-    const ema50=calculateEMA(closes.slice(-50),50);
-    const last=closes[closes.length-1];
-
-    document.getElementById("ema20").textContent=ema20.toFixed(3);
-    document.getElementById("ema50").textContent=ema50.toFixed(3);
-
-    let result;
-    if(Math.abs(ema20-ema50)/last<0.0005){
-      result="SIDEWAYS";
-      trend.className="value wait";
-      info.textContent="EMAs are close together. No clear trend.";
-    }else if(ema20>ema50 && last>ema20){
-      result="BULLISH";
-      trend.className="value up";
-      info.textContent="EMA 20 above EMA 50; price above EMA 20.";
-    }else if(ema20<ema50 && last<ema20){
-      result="BEARISH";
-      trend.className="value down";
-      info.textContent="EMA 20 below EMA 50; price below EMA 20.";
-    }else{
-      result="MIXED";
-      trend.className="value wait";
-      info.textContent="Trend conditions are not fully aligned.";
-    }
-
-    trend.textContent=result+" TREND";
-
-  }catch(error){
-    trend.textContent="DATA WAIT";
-    trend.className="value wait";
-    info.textContent=error.message;
+    await updatePrice();
+    await analyseM15(symbol);
+    await analyseM5(symbol);
+  }catch(e){
+    showWait("Analysis unavailable: "+e.message);
+    $("m15Info").textContent=e.message;
+    $("m5Info").textContent=e.message;
   }
 }
 
-updatePrice();
-updateM15();
+$("market").addEventListener("change",runAnalysis);
+runAnalysis();
 setInterval(updatePrice,15000);
-setInterval(updateM15,60000);
+setInterval(runAnalysis,60000);
 </script>
-
 </body>
 </html>
