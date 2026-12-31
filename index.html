@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SNIPER AI v1.2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SNIPER AI v1.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090d16;color:#f4f5f7;font-family:Arial,sans-serif}
@@ -20,9 +20,7 @@ h2{font-size:17px;color:#e5b94d;margin-top:0}
 .value{font-weight:bold;overflow-wrap:anywhere}
 .price{font-size:29px;color:#e5b94d;font-weight:bold;margin:12px 0}
 .status{font-size:13px;color:#aab2c0;line-height:1.5}
-.up{color:#45d49a}
-.down{color:#ff7777}
-.wait{color:#f0bd4c}
+.up{color:#45d49a}.down{color:#ff7777}.wait{color:#f0bd4c}
 select,button{padding:12px;border-radius:8px}
 select{width:100%;background:#0b1220;color:white;border:1px solid #526078}
 button{background:#d6a83d;color:#111827;border:0;font-weight:bold;width:100%;margin-top:12px}
@@ -31,23 +29,19 @@ footer{text-align:center;color:#8290a5;font-size:12px;padding:15px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>SNIPER AI</h1>
-<p>Advanced Gold Sniper Engine v1.2</p>
+<p>Advanced Gold Sniper Engine v1.3</p>
 </header>
-
 <main>
 <div class="card">
 <h2>MARKET</h2>
-<select id="market">
-<option value="XAUUSD">XAUUSD - GOLD</option>
-</select>
+<select id="market"><option value="XAUUSD">XAUUSD - GOLD</option></select>
 </div>
 
 <div class="card">
 <h2>LIVE GOLD PRICE</h2>
-<div class="status" id="feedStatus">Connecting to price feed...</div>
+<div class="status" id="feedStatus">Connecting...</div>
 <div class="price" id="midPrice">Waiting...</div>
 <div class="grid">
 <div class="item"><small>BID</small><span class="value" id="bid">---</span></div>
@@ -60,10 +54,7 @@ footer{text-align:center;color:#8290a5;font-size:12px;padding:15px}
 
 <div class="card">
 <h2>M15 TREND CONFIRMATION</h2>
-<div class="item">
-<small>15-MINUTE TREND</small>
-<div class="value" id="trend">LOADING</div>
-</div>
+<div class="item"><small>15-MINUTE TREND</small><span class="value" id="trend">LOADING</span></div>
 <div class="grid" style="margin-top:10px">
 <div class="item"><small>EMA 20</small><span class="value" id="m15ema20">---</span></div>
 <div class="item"><small>EMA 50</small><span class="value" id="m15ema50">---</span></div>
@@ -108,231 +99,165 @@ footer{text-align:center;color:#8290a5;font-size:12px;padding:15px}
 <div class="item"><small>TAKE PROFIT 2</small><span class="value" id="tp2">---</span></div>
 <div class="item"><small>TAKE PROFIT 3</small><span class="value" id="tp3">---</span></div>
 </div>
-<p class="status">Signals are analytical only. Test on a demo account before considering any real trade.</p>
+<p class="status">Analytical signals only. Test on a demo account first. No signal guarantees profit.</p>
 </div>
 
 <button id="refresh">REFRESH ANALYSIS</button>
 </main>
-
-<footer>SNIPER AI v1.2 | XAUUSD GOLD | Demo testing recommended</footer>
+<footer>SNIPER AI v1.3 | XAUUSD GOLD | Demo testing recommended</footer>
 
 <script>
 const BASE="https://biquote.io/api/XAUUSD";
 const $=id=>document.getElementById(id);
-let priceData=null;
-let m15Data=[];
-let m5Data=[];
 
-function number(v){
+function num(v){
  const n=Number(v);
  return Number.isFinite(n)?n:null;
 }
-
-function normalizeCandles(raw){
- let a=Array.isArray(raw)?raw:
-   raw?.candles||raw?.data||raw?.result||raw?.items||raw?.ohlc||[];
- if(!Array.isArray(a)) return [];
-
- return a.map(c=>{
-  if(Array.isArray(c)){
-   return {open:number(c[1]),high:number(c[2]),low:number(c[3]),close:number(c[4])};
-  }
-  return {
-   open:number(c.open??c.o),
-   high:number(c.high??c.h),
-   low:number(c.low??c.l),
-   close:number(c.close??c.c)
-  };
- }).filter(c=>c.open!==null&&c.high!==null&&c.low!==null&&c.close!==null);
-}
+function show(id,v){$(id).textContent=v}
+function fmt(v){return Number.isFinite(v)?v.toFixed(3):"---"}
 
 async function getJSON(url){
- const response=await fetch(url,{cache:"no-store"});
- if(!response.ok) throw new Error("HTTP "+response.status);
- return await response.json();
+ const r=await fetch(url,{cache:"no-store"});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return r.json();
 }
 
-function ema(values,period){
- if(values.length<period)return null;
- let result=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
- const k=2/(period+1);
- for(let i=period;i<values.length;i++) result=values[i]*k+result*(1-k);
- return result;
+function candles(raw){
+ const bars=Array.isArray(raw)?raw:
+ raw?.bars||raw?.candles||raw?.data||raw?.result||raw?.items||raw?.ohlc||[];
+ if(!Array.isArray(bars))return [];
+ return bars.map(c=>({
+  open:num(c.open??c.o??c[1]),
+  high:num(c.high??c.h??c[2]),
+  low:num(c.low??c.l??c[3]),
+  close:num(c.close??c.c??c[4]),
+  isOpen:c.isOpen??c.isopen??false
+ })).filter(c=>c.open!==null&&c.high!==null&&c.low!==null&&c.close!==null);
 }
 
-function rsi(values,period=14){
- if(values.length<=period)return null;
- let gains=0,losses=0;
- for(let i=values.length-period;i<values.length;i++){
-  const change=values[i]-values[i-1];
-  if(change>0)gains+=change;
-  else losses-=change;
+function ema(a,p){
+ if(a.length<p)return null;
+ let x=a.slice(0,p).reduce((s,v)=>s+v,0)/p;
+ const k=2/(p+1);
+ for(let i=p;i<a.length;i++)x=a[i]*k+x*(1-k);
+ return x;
+}
+function rsi(a,p=14){
+ if(a.length<=p)return null;
+ let g=0,l=0;
+ for(let i=a.length-p;i<a.length;i++){
+  const d=a[i]-a[i-1];
+  if(d>0)g+=d;else l-=d;
  }
- if(losses===0)return 100;
- return 100-(100/(1+gains/losses));
+ if(l===0)return 100;
+ return 100-100/(1+g/l);
 }
-
-function atr(candles,period=14){
- if(candles.length<=period)return null;
- let total=0;
- for(let i=candles.length-period;i<candles.length;i++){
-  const c=candles[i],p=candles[i-1];
-  total+=Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close));
+function atr(a,p=14){
+ if(a.length<=p)return null;
+ let s=0;
+ for(let i=a.length-p;i<a.length;i++){
+  const c=a[i],prev=a[i-1];
+  s+=Math.max(c.high-c.low,Math.abs(c.high-prev.close),Math.abs(c.low-prev.close));
  }
- return total/period;
+ return s/p;
 }
-
-function show(id,value){
- $(id).textContent=value;
+function confirm(id,ok){
+ show(id,ok?"PASS":"NOT MET");
+ $(id).className="value "+(ok?"up":"wait");
 }
-
-function fmt(n){
- return Number.isFinite(n)?n.toFixed(3):"---";
-}
-
-function setConfirmation(id,pass){
- show(id,pass?"PASS":"NOT MET");
- $(id).className="value "+(pass?"up":"wait");
+function clearSetup(){
+ ["setupDirection","entry","sl","tp1","tp2","tp3"].forEach(id=>show(id,"---"));
 }
 
 async function loadPrice(){
  try{
   const p=await getJSON(BASE);
-  priceData=p;
-  const bid=number(p.bid),ask=number(p.ask);
-  const mid=number(p.mid)??(bid!==null&&ask!==null?(bid+ask)/2:null);
-  if(mid===null)throw new Error("Price fields missing");
-
+  const bid=num(p.bid),ask=num(p.ask);
+  const mid=num(p.mid)??(bid!==null&&ask!==null?(bid+ask)/2:null);
+  if(mid===null)throw Error("Price fields missing");
   show("midPrice",fmt(mid));
-  show("bid",fmt(bid));
-  show("ask",fmt(ask));
-  show("spread",fmt(number(p.spread)??(ask-bid)));
-  show("direction",p.direction??"UNKNOWN");
+  show("bid",fmt(bid));show("ask",fmt(ask));
+  show("spread",fmt(num(p.spread)??ask-bid));
+  show("direction",p.direction||"UNKNOWN");
+  $("direction").className="value "+(p.direction==="UP"?"up":p.direction==="DOWN"?"down":"wait");
   show("feedStatus","Live price feed connected");
   show("updated","Last update: "+new Date().toLocaleTimeString());
-  $("direction").className="value "+(p.direction==="UP"?"up":p.direction==="DOWN"?"down":"wait");
- }catch(e){
-  show("feedStatus","Price feed error: "+e.message);
+ }catch(e){show("feedStatus","Price feed error: "+e.message)}
+}
+
+function analyse(m15,m5){
+ const a=m15.map(c=>c.close),b=m5.map(c=>c.close);
+ const last15=a[a.length-1],last5=b[b.length-1];
+ const e20=ema(a,20),e50=ema(a,50),e5=ema(b,20);
+ const rv=rsi(b),av=atr(m5);
+ if([e20,e50,e5,rv,av].some(v=>v===null))throw Error("Not enough valid candle history");
+
+ const trend=last15>e20&&e20>e50?"BULLISH":
+ last15<e20&&e20<e50?"BEARISH":"MIXED";
+ const momentum=last5>e5?"BULLISH":"BEARISH";
+ const buyR=rv>=50&&rv<70,sellR=rv<=50&&rv>30;
+ const recent=m5.slice(-6,-1);
+ const hi=Math.max(...recent.map(c=>c.high));
+ const lo=Math.min(...recent.map(c=>c.low));
+ const buyS=last5>hi,sellS=last5<lo;
+ const buy=[trend==="BULLISH",momentum==="BULLISH",buyR,last5>e5,buyS].filter(Boolean).length;
+ const sell=[trend==="BEARISH",momentum==="BEARISH",sellR,last5<e5,sellS].filter(Boolean).length;
+
+ show("trend",trend);show("momentum",momentum);
+ show("rsi",rv.toFixed(1));show("m15ema20",fmt(e20));
+ show("m15ema50",fmt(e50));show("m5ema20",fmt(e5));show("atr",fmt(av));
+
+ confirm("cTrend",trend!=="MIXED");
+ confirm("cMomentum",true);
+ confirm("cRsi",buyR||sellR);
+ confirm("cPrice",last5>e5||last5<e5);
+ confirm("cStructure",buyS||sellS);
+ show("confirmCount","BUY "+buy+"/5 | SELL "+sell+"/5");
+
+ const side=buy===5?"BUY":sell===5?"SELL":"WAIT";
+ show("signal",side);
+ $("signal").className="signal "+(side==="BUY"?"up":side==="SELL"?"down":"wait");
+ if(side==="WAIT"){
+  show("explanation","The five confirmations do not agree. Wait for a clearer setup.");
+  clearSetup();return;
  }
+ const risk=av*1.5,sgn=side==="BUY"?1:-1;
+ show("explanation","All five conditions agree. Review the setup on demo before trading.");
+ show("setupDirection",side);show("entry",fmt(last5));
+ show("sl",fmt(last5-sgn*risk));
+ show("tp1",fmt(last5+sgn*risk));
+ show("tp2",fmt(last5+sgn*risk*2));
+ show("tp3",fmt(last5+sgn*risk*3));
 }
 
 async function loadCandles(){
  try{
-  const [a,b]=await Promise.all([
+  const [x,y]=await Promise.all([
    getJSON(BASE+"/ohlc?interval=15m&limit=100"),
    getJSON(BASE+"/ohlc?interval=5m&limit=100")
   ]);
-  m15Data=normalizeCandles(a);
-  m5Data=normalizeCandles(b);
-
-  if(m15Data.length<51||m5Data.length<21){
-   throw new Error("Not enough candle data. M15: "+m15Data.length+", M5: "+m5Data.length);
-  }
-  analyse();
+  const m15=candles(x).filter(c=>!c.isOpen);
+  const m5=candles(y).filter(c=>!c.isOpen);
+  if(m15.length<51||m5.length<21)
+   throw Error("Not enough closed candles. M15: "+m15.length+", M5: "+m5.length);
+  analyse(m15,m5);
  }catch(e){
   show("trend","CANDLE DATA ERROR");
   show("momentum","CANDLE DATA ERROR");
   show("explanation",e.message);
-  show("confirmCount","Candle analysis could not load. Check feed format.");
- }
-}
-
-function analyse(){
- const c15=m15Data.map(c=>c.close);
- const c5=m5Data.map(c=>c.close);
- const last15=c15[c15.length-1];
- const last5=c5[c5.length-1];
- const e15=ema(c15,20),e50=ema(c15,50);
- const e5=ema(c5,20);
- const rv=rsi(c5);
- const av=atr(m5Data);
-
- if([e15,e50,e5,rv,av].some(v=>v===null)){
-  show("explanation","Waiting for sufficient candle history.");
-  return;
- }
-
- const trend=last15>e15&&e15>e50?"BULLISH":
-             last15<e15&&e15<e50?"BEARISH":"MIXED";
- const momentum=last5>e5?"BULLISH":"BEARISH";
- const buyRsi=rv>=50&&rv<70;
- const sellRsi=rv<=50&&rv>30;
- const buyPrice=last5>e5;
- const sellPrice=last5<e5;
-
- const recent=m5Data.slice(-6,-1);
- const priorHigh=Math.max(...recent.map(c=>c.high));
- const priorLow=Math.min(...recent.map(c=>c.low));
- const buyStructure=last5>priorHigh;
- const sellStructure=last5<priorLow;
-
- show("trend",trend);
- show("momentum",momentum);
- show("rsi",rv.toFixed(1));
- show("m15ema20",fmt(e15));
- show("m15ema50",fmt(e50));
- show("m5ema20",fmt(e5));
- show("atr",fmt(av));
-
- const buyChecks=[
-  trend==="BULLISH",
-  momentum==="BULLISH",
-  buyRsi,
-  buyPrice,
-  buyStructure
- ];
- const sellChecks=[
-  trend==="BEARISH",
-  momentum==="BEARISH",
-  sellRsi,
-  sellPrice,
-  sellStructure
- ];
- const buyCount=buyChecks.filter(Boolean).length;
- const sellCount=sellChecks.filter(Boolean).length;
-
- const direction=buyCount===5?"BUY":sellCount===5?"SELL":"WAIT";
-
- setConfirmation("cTrend",trend!=="MIXED");
- setConfirmation("cMomentum",momentum==="BULLISH"||momentum==="BEARISH");
- setConfirmation("cRsi",buyRsi||sellRsi);
- setConfirmation("cPrice",buyPrice||sellPrice);
- setConfirmation("cStructure",buyStructure||sellStructure);
-
- show("confirmCount","BUY confirmations: "+buyCount+"/5 | SELL confirmations: "+sellCount+"/5");
-
- const signal=$("signal");
- signal.textContent=direction;
- signal.className="signal "+(direction==="BUY"?"up":direction==="SELL"?"down":"wait");
-
- if(direction==="WAIT"){
-  show("explanation","The five confirmations do not agree. Wait for a clearer setup.");
+  show("confirmCount","Candle analysis could not load.");
+  show("signal","WAIT");
+  $("signal").className="signal wait";
   clearSetup();
-  return;
  }
-
- const entry=last5;
- const risk=av*1.5;
- const sign=direction==="BUY"?1:-1;
- show("explanation","All five confirmations agree. Check the setup carefully before any demo trade.");
- show("setupDirection",direction);
- show("entry",fmt(entry));
- show("sl",fmt(entry-sign*risk));
- show("tp1",fmt(entry+sign*risk));
- show("tp2",fmt(entry+sign*risk*2));
- show("tp3",fmt(entry+sign*risk*3));
-}
-
-function clearSetup(){
- ["setupDirection","entry","sl","tp1","tp2","tp3"].forEach(id=>show(id,"---"));
 }
 
 async function refresh(){
- show("feedStatus","Updating price...");
+ show("feedStatus","Updating...");
  await loadPrice();
  await loadCandles();
 }
-
 $("refresh").addEventListener("click",refresh);
 refresh();
 setInterval(loadPrice,15000);
