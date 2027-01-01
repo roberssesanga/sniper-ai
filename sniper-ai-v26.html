@@ -3,45 +3,40 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SNIPER AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNIPER AI v28</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;background:#080d18;color:#eef3ff;font-family:Arial,sans-serif}
+body{margin:0;padding:14px;background:#080d18;color:#eef3ff;font-family:Arial}
 header{text-align:center;padding:15px}
 h1{color:#e8bd55;margin:5px}
-.subtitle{color:#9aa9c0;font-size:13px}
-.card{background:#111c2e;border:1px solid #263650;border-radius:12px;padding:15px;margin:13px 0}
+.sub{color:#9aa9c0;font-size:12px}
+.card{background:#111c2e;border:1px solid #293b56;border-radius:12px;padding:15px;margin:13px 0}
 h2{font-size:16px;color:#e8bd55}
-label{display:block;margin:12px 0 6px;color:#aebbd0;font-size:13px}
-input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #354965;background:#091322;color:white;font-size:16px}
-.buttons{display:flex;gap:10px;margin-top:12px}
-button{flex:1;padding:14px;border:0;border-radius:8px;font-weight:bold;font-size:14px}
-.buy{background:#087d55;color:white}
-.sell{background:#a83242;color:white}
-.check{background:#e8bd55;color:#101827;width:100%;margin-top:15px}
-.clear{background:#34445d;color:white;width:100%;margin-top:9px}
-.status{font-weight:bold;font-size:18px;margin:12px 0;color:#e8bd55}
-.result{line-height:1.8;font-size:14px}
+label{display:block;color:#aebbd0;font-size:13px;margin:12px 0 6px}
+input,select{width:100%;padding:12px;background:#091322;color:white;border:1px solid #354965;border-radius:8px;font-size:15px}
+button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margin-top:12px}
+.gold{background:#e8bd55;color:#101827}
+.dark{background:#34445d;color:white}
+.status{font-weight:bold;font-size:18px;color:#e8bd55;margin:12px 0}
 .small{font-size:12px;color:#aebbd0;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{line-height:1.9;font-size:14px}
 </style>
 </head>
 <body>
 <header>
 <h1>SNIPER AI</h1>
-<div class="subtitle">FOREX SNIPER TRADE VALIDITY ENGINE</div>
+<div class="sub">INTELLIGENT FOREX SIGNAL ENGINE • V28</div>
 </header>
 
 <div class="card">
 <h2>MARKET CONTROL</h2>
 <label>Trading pair</label>
 <select id="symbol">
-<option>XAUUSD</option>
-<option>EURUSD</option>
-<option>GBPUSD</option>
-<option>USDJPY</option>
-<option>USDCHF</option>
-<option>AUDUSD</option>
+<option>XAUUSD</option><option>EURUSD</option>
+<option>GBPUSD</option><option>USDJPY</option>
+<option>USDCHF</option><option>AUDUSD</option>
 <option>USDCAD</option>
 </select>
 <label>Current market price</label>
@@ -49,116 +44,206 @@ button{flex:1;padding:14px;border:0;border-radius:8px;font-weight:bold;font-size
 </div>
 
 <div class="card">
-<h2>TRADE SETUP</h2>
-<div class="buttons">
-<button class="buy" onclick="direction='BUY';showDirection()">BUY</button>
-<button class="sell" onclick="direction='SELL';showDirection()">SELL</button>
-</div>
-<div id="selected">SELECTED DIRECTION: NONE</div>
-
-<label>Entry price</label>
-<input id="entry" type="number" step="any" placeholder="Entry">
-<label>Stop loss</label>
-<input id="sl" type="number" step="any" placeholder="Stop loss">
-<label>Take profit 1</label>
-<input id="tp1" type="number" step="any" placeholder="TP1">
-<label>Take profit 2</label>
-<input id="tp2" type="number" step="any" placeholder="TP2">
-<label>Take profit 3</label>
-<input id="tp3" type="number" step="any" placeholder="TP3">
-
-<button class="check" onclick="checkTrade()">CHECK TRADE VALIDITY</button>
-<button class="clear" onclick="clearSetup()">CLEAR SETUP</button>
+<h2>MARKET CONFIRMATIONS</h2>
+<p class="small">Enter what you observe on your MT5 chart. These are manual confirmations, not automatic market analysis.</p>
+<label>M15 trend</label>
+<select id="trend">
+<option value="">Select M15 trend</option>
+<option value="BUY">BULLISH</option>
+<option value="SELL">BEARISH</option>
+<option value="NONE">SIDEWAYS / UNCLEAR</option>
+</select>
+<label>M5 entry direction</label>
+<select id="momentum">
+<option value="">Select M5 direction</option>
+<option value="BUY">BUY</option>
+<option value="SELL">SELL</option>
+<option value="NONE">NO CONFIRMATION</option>
+</select>
+<label>RSI (14)</label>
+<input id="rsi" type="number" min="0" max="100" placeholder="Enter RSI value">
+<label>Liquidity sweep</label>
+<select id="sweep">
+<option value="">Select liquidity condition</option>
+<option value="BUY">Bullish sweep confirmed</option>
+<option value="SELL">Bearish sweep confirmed</option>
+<option value="NONE">No sweep / unclear</option>
+</select>
+<label>ATR (14) on M5</label>
+<input id="atr" type="number" min="0" step="any" placeholder="Enter M5 ATR">
+<button class="gold" onclick="analyse()">ANALYSE SIGNAL</button>
 </div>
 
 <div class="card">
-<h2>LIVE TRADE VALIDITY</h2>
-<div class="status" id="status">WAITING FOR SETUP</div>
-<div class="result">
-Price difference: <b id="diff">--</b><br>
-Entry: <b id="outEntry">--</b><br>
-Stop loss: <b id="outSL">--</b><br>
-TP1: <b id="outTP1">--</b><br>
-TP2: <b id="outTP2">--</b><br>
-TP3: <b id="outTP3">--</b>
+<h2>RB SIGNAL ENGINE</h2>
+<div class="status" id="signal">WAITING FOR ANALYSIS</div>
+<div class="result" id="checks">Five confirmations required.</div>
 </div>
+
+<div class="card">
+<h2>AUTOMATIC TRADE LEVELS</h2>
+<div class="result" id="levels">No valid signal yet.</div>
+<button class="dark" onclick="useSetup()">USE SIGNAL IN TRADE CHECKER</button>
+</div>
+
+<div class="card">
+<h2>TRADE VALIDITY CHECKER</h2>
+<label>Direction</label>
+<select id="direction">
+<option value="">Select direction</option>
+<option value="BUY">BUY</option>
+<option value="SELL">SELL</option>
+</select>
+<label>Entry price</label>
+<input id="entry" type="number" step="any">
+<label>Stop loss</label>
+<input id="sl" type="number" step="any">
+<div class="grid">
+<div><label>TP1</label><input id="tp1" type="number" step="any"></div>
+<div><label>TP2</label><input id="tp2" type="number" step="any"></div>
+</div>
+<label>TP3</label>
+<input id="tp3" type="number" step="any">
+<button class="gold" onclick="checkTrade()">CHECK TRADE VALIDITY</button>
+<button class="dark" onclick="clearTrade()">CLEAR SETUP</button>
+<div class="status" id="validity">WAITING FOR SETUP</div>
+<div class="result" id="details"></div>
 </div>
 
 <div class="card">
 <h2>SAFETY INFORMATION</h2>
-<p class="small">MANUAL PRICE MODE. Enter the current price yourself. Always confirm the M15 trend and M5 entry on your MT5 chart. This tool does not execute trades or provide a live broker feed.</p>
+<p class="small">
+SNIPER AI V28 uses manually entered chart readings. It does not independently read MT5 candles, calculate genuine live signals, or execute broker trades. Confirm every setup on MT5. ATR-based levels are estimates, not guaranteed risk limits.
+</p>
 </div>
 
 <script>
-let direction="";
+let latest=null;
 
-function showDirection(){
- document.getElementById("selected").innerText="SELECTED DIRECTION: "+direction;
+function val(id){return Number(document.getElementById(id).value)}
+function analyse(){
+ const p=val("price"),r=val("rsi"),a=val("atr");
+ const t=document.getElementById("trend").value;
+ const m=document.getElementById("momentum").value;
+ const s=document.getElementById("sweep").value;
+ const out=document.getElementById("signal");
+ const checks=document.getElementById("checks");
+ const levels=document.getElementById("levels");
+
+ latest=null;
+ levels.innerText="No valid signal yet.";
+
+ if(!p||!a||!r||r>100||r<0||!t||!m||!s){
+  out.innerText="DATA REQUIRED";
+  checks.innerText="Enter price, M15 trend, M5 direction, RSI, liquidity sweep and ATR.";
+  return;
+ }
+
+ const buy=[
+  t==="BUY",
+  m==="BUY",
+  r>=50&&r<70,
+  s==="BUY",
+  a>0
+ ];
+ const sell=[
+  t==="SELL",
+  m==="SELL",
+  r<=50&&r>30,
+  s==="SELL",
+  a>0
+ ];
+ const bc=buy.filter(Boolean).length;
+ const sc=sell.filter(Boolean).length;
+ let dir="",count=0;
+
+ if(bc===5){dir="BUY";count=bc}
+ else if(sc===5){dir="SELL";count=sc}
+
+ checks.innerHTML=
+ "M15 trend: "+t+"<br>"+
+ "M5 direction: "+m+"<br>"+
+ "RSI: "+r+"<br>"+
+ "Liquidity sweep: "+s+"<br>"+
+ "ATR: "+a+"<br>"+
+ "BUY confirmations: "+bc+"/5<br>"+
+ "SELL confirmations: "+sc+"/5";
+
+ if(!dir){
+  out.innerText="WAIT - CONFIRMATIONS INCOMPLETE";
+  return;
+ }
+
+ const distance=a*1.5;
+ const entry=p;
+ const sl=dir==="BUY"?entry-distance:entry+distance;
+ const tp1=dir==="BUY"?entry+distance:entry-distance;
+ const tp2=dir==="BUY"?entry+distance*2:entry-distance*2;
+ const tp3=dir==="BUY"?entry+distance*3:entry-distance*3;
+
+ latest={dir,entry,sl,tp1,tp2,tp3};
+ out.innerText=dir+" SIGNAL - REVIEW MT5";
+ levels.innerHTML=
+ "DIRECTION: "+dir+"<br>"+
+ "ENTRY: "+entry.toFixed(5)+"<br>"+
+ "STOP LOSS: "+sl.toFixed(5)+"<br>"+
+ "TP1: "+tp1.toFixed(5)+"<br>"+
+ "TP2: "+tp2.toFixed(5)+"<br>"+
+ "TP3: "+tp3.toFixed(5)+"<br>"+
+ "LEVEL METHOD: 1.5 × M5 ATR";
+}
+
+function useSetup(){
+ if(!latest){
+  alert("No confirmed signal. Wait for all five confirmations.");
+  return;
+ }
+ ["direction","entry","sl","tp1","tp2","tp3"].forEach((id,i)=>{
+  document.getElementById(id).value=
+  [latest.dir,latest.entry,latest.sl,latest.tp1,latest.tp2,latest.tp3][i];
+ });
+ document.getElementById("validity").innerText="SIGNAL LOADED - CHECK CURRENT PRICE";
 }
 
 function checkTrade(){
- const price=Number(document.getElementById("price").value);
- const entry=Number(document.getElementById("entry").value);
- const sl=Number(document.getElementById("sl").value);
- const tp1=Number(document.getElementById("tp1").value);
- const tp2=Number(document.getElementById("tp2").value);
- const tp3=Number(document.getElementById("tp3").value);
-
- const status=document.getElementById("status");
-
- if(!direction || ![price,entry,sl,tp1,tp2,tp3].every(Number.isFinite) ||
-    [price,entry,sl,tp1,tp2,tp3].some(v=>v<=0)){
-  status.innerText="DATA REQUIRED";
-  return;
+ const p=val("price"),e=val("entry"),s=val("sl");
+ const t1=val("tp1"),t2=val("tp2"),t3=val("tp3");
+ const d=document.getElementById("direction").value;
+ const out=document.getElementById("validity");
+ if(!p||!e||!s||!t1||!t2||!t3||!d){
+  out.innerText="DATA REQUIRED";return;
  }
-
- const valid=direction==="BUY"
- ? sl<entry && entry<tp1 && tp1<tp2 && tp2<tp3
- : sl>entry && entry>tp1 && tp1>tp2 && tp2>tp3;
-
- if(!valid){
-  status.innerText="INVALID TRADE LEVELS";
-  return;
- }
-
- const difference=price-entry;
-
- document.getElementById("diff").innerText=
- (difference>=0?"+":"")+difference.toFixed(2);
- document.getElementById("outEntry").innerText=entry;
- document.getElementById("outSL").innerText=sl;
- document.getElementById("outTP1").innerText=tp1;
- document.getElementById("outTP2").innerText=tp2;
- document.getElementById("outTP3").innerText=tp3;
-
- if(direction==="BUY"){
-  if(price<=sl) status.innerText="INVALID - STOP CROSSED";
-  else if(price>=tp3) status.innerText="TP3 REACHED - TARGET COMPLETE";
-  else if(price>=tp2) status.innerText="TP2 REACHED - REVIEW TRADE";
-  else if(price>=tp1) status.innerText="TP1 REACHED - REVIEW TRADE";
-  else if(price>=entry) status.innerText="ENTRY REACHED - VERIFY MT5";
-  else status.innerText="WAITING - PRICE BELOW ENTRY";
+ const good=d==="BUY"?
+ s<e&&e<t1&&t1<t2&&t2<t3:
+ s>e&&e>t1&&t1>t2&&t2>t3;
+ if(!good){out.innerText="INVALID TRADE LEVELS";return}
+ const diff=p-e;
+ if(d==="BUY"){
+  if(p<=s)out.innerText="INVALID - STOP CROSSED";
+  else if(p>=t3)out.innerText="TP3 REACHED - TARGET COMPLETE";
+  else if(p>=t2)out.innerText="TP2 REACHED - REVIEW TRADE";
+  else if(p>=t1)out.innerText="TP1 REACHED - REVIEW TRADE";
+  else if(p>=e)out.innerText="ENTRY REACHED - VERIFY MT5";
+  else out.innerText="WAITING - PRICE BELOW ENTRY";
  }else{
-  if(price>=sl) status.innerText="INVALID - STOP CROSSED";
-  else if(price<=tp3) status.innerText="TP3 REACHED - TARGET COMPLETE";
-  else if(price<=tp2) status.innerText="TP2 REACHED - REVIEW TRADE";
-  else if(price<=tp1) status.innerText="TP1 REACHED - REVIEW TRADE";
-  else if(price<=entry) status.innerText="ENTRY REACHED - VERIFY MT5";
-  else status.innerText="WAITING - PRICE ABOVE ENTRY";
+  if(p>=s)out.innerText="INVALID - STOP CROSSED";
+  else if(p<=t3)out.innerText="TP3 REACHED - TARGET COMPLETE";
+  else if(p<=t2)out.innerText="TP2 REACHED - REVIEW TRADE";
+  else if(p<=t1)out.innerText="TP1 REACHED - REVIEW TRADE";
+  else if(p<=e)out.innerText="ENTRY REACHED - VERIFY MT5";
+  else out.innerText="WAITING - PRICE ABOVE ENTRY";
  }
+ document.getElementById("details").innerText=
+ "Price difference: "+(diff>=0?"+":"")+diff.toFixed(5)+
+ "\nEntry: "+e+"\nStop loss: "+s+
+ "\nTP1: "+t1+"\nTP2: "+t2+"\nTP3: "+t3;
 }
-
-function clearSetup(){
- ["price","entry","sl","tp1","tp2","tp3"].forEach(id=>{
-  document.getElementById(id).value="";
+function clearTrade(){
+ ["direction","entry","sl","tp1","tp2","tp3"].forEach(id=>{
+ document.getElementById(id).value="";
  });
- direction="";
- document.getElementById("selected").innerText="SELECTED DIRECTION: NONE";
- document.getElementById("status").innerText="WAITING FOR SETUP";
- document.getElementById("diff").innerText="--";
- ["outEntry","outSL","outTP1","outTP2","outTP3"].forEach(id=>{
-  document.getElementById(id).innerText="--";
- });
+ document.getElementById("validity").innerText="WAITING FOR SETUP";
+ document.getElementById("details").innerText="";
 }
 </script>
 </body>
