@@ -1,1 +1,124 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SNIPER AI v1.9</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#edf2ff;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#111b2d;padding:14px;text-align:center;
+ border-bottom:1px solid #26344b
+}
+h1{color:#e8bd55;margin:3px;font-size:24px}
+.sub{color:#8995aa;font-size:11px}
+#warning{
+ margin:12px;padding:15px;border-radius:12px;
+ text-align:center;background:#26344b;
+ border:1px solid #53647d
+}
+#warning strong{display:block;font-size:23px;margin-bottom:7px}
+#warning span{font-size:12px}
+.wait{color:#e8bd55}
+.danger{color:#ff6577}
+.safe{color:#35d39a}
+iframe{
+ display:block;width:100%;height:3000px;
+ border:0;background:#080d18
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SNIPER AI</h1>
+<div class="sub">FOREX INTELLIGENCE • VERSION 1.9</div>
+<div class="sub">M15 TREND + M5 SNIPER ENTRY</div>
+</header>
+
+<div id="warning">
+<strong class="wait" id="warningTitle">WAIT</strong>
+<span id="warningText">
+Checking market setup and trade validity...
+</span>
+</div>
+
+<iframe
+ id="engine"
+ src="sniper-ai-v18.html"
+ title="SNIPER AI Analysis Engine">
+</iframe>
+
+<script>
+const title=document.getElementById("warningTitle");
+const message=document.getElementById("warningText");
+const frame=document.getElementById("engine");
+
+function updateWarning(){
+ try{
+  const doc=frame.contentDocument;
+  if(!doc)return;
+
+  const validity=doc.getElementById("validity");
+  const zone=doc.getElementById("zoneStatus");
+  const signal=doc.getElementById("signal");
+
+  if(!validity||!zone||!signal)return;
+
+  const v=validity.textContent.trim();
+  const z=zone.textContent.trim();
+  const s=signal.textContent.trim();
+
+  if(v.includes("INVALID")||
+     z.includes("INVALID")||
+     z.includes("MISSED")){
+    title.textContent="DO NOT ENTER";
+    title.className="danger";
+    message.textContent=
+     "This setup is invalid or the entry has been missed. Wait for a fresh signal.";
+  }
+  else if(v.includes("PASSED")){
+    title.textContent="DO NOT CHASE";
+    title.className="danger";
+    message.textContent=
+     "Price has moved beyond the entry zone. Wait for a new setup.";
+  }
+  else if(v.includes("IN ENTRY ZONE")||
+          z.includes("ENTRY ZONE REACHED")){
+    title.textContent="CHECK ENTRY";
+    title.className="safe";
+    message.textContent=
+     "Price reached the calculated zone. Confirm the closed M5 candle, spread and stop loss on Deriv MT5.";
+  }
+  else if(s==="WAIT"){
+    title.textContent="WAIT";
+    title.className="wait";
+    message.textContent=
+     "No complete five-confirmation setup. Do not enter.";
+  }
+  else{
+    title.textContent="WAIT FOR ENTRY";
+    title.className="wait";
+    message.textContent=
+     "Signal detected. Wait for price to reach its entry zone and verify on MT5.";
+  }
+ }catch(e){
+  title.textContent="CHECKING";
+  title.className="wait";
+  message.textContent=
+   "Waiting for the analysis engine to load.";
+ }
+}
+
+frame.addEventListener("load",updateWarning);
+setInterval(updateWarning,2000);
+</script>
+
+</body>
+</html>
