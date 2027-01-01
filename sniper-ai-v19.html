@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,30 +7,24 @@
 <title>SNIPER AI v1.9</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d18;color:#edf2ff;
- font-family:Arial,sans-serif
-}
-header{
- background:#111b2d;padding:14px;text-align:center;
- border-bottom:1px solid #26344b
-}
-h1{color:#e8bd55;margin:3px;font-size:24px}
-.sub{color:#8995aa;font-size:11px}
-#warning{
- margin:12px;padding:15px;border-radius:12px;
- text-align:center;background:#26344b;
- border:1px solid #53647d
-}
-#warning strong{display:block;font-size:23px;margin-bottom:7px}
-#warning span{font-size:12px}
-.wait{color:#e8bd55}
-.danger{color:#ff6577}
-.safe{color:#35d39a}
-iframe{
- display:block;width:100%;height:3000px;
- border:0;background:#080d18
-}
+body{margin:0;background:#080d18;color:#edf2ff;font-family:Arial;padding:14px}
+header{text-align:center;padding:15px 5px}
+h1{color:#e8bd55;margin:5px;font-size:27px}
+.sub{color:#8995aa;font-size:12px}
+.card{background:#111b2d;border:1px solid #26344b;border-radius:13px;padding:14px;margin:12px 0}
+h2{font-size:14px;color:#e8bd55;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:#0b1424;padding:11px;border-radius:9px;min-width:0}
+small{display:block;color:#8995aa;font-size:11px;margin-bottom:7px}
+strong{font-size:15px;overflow-wrap:anywhere}
+.green{color:#35d39a}.red{color:#ff6577}.gold{color:#e8bd55}
+.status{text-align:center;font-size:22px;font-weight:bold;padding:10px}
+.full{grid-column:1/-1}
+.note{font-size:11px;color:#8995aa;line-height:1.5}
+.history{padding:10px 0;border-bottom:1px solid #26344b;font-size:12px;line-height:1.7}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#e8bd55;color:#101827;font-weight:bold;font-size:15px}
+#warning{background:#26344b;border:1px solid #53647d;border-radius:12px;padding:16px;text-align:center;margin:12px 0}
+#warningTitle{display:block;font-size:25px;margin-bottom:7px}
 </style>
 </head>
 <body>
@@ -43,82 +36,378 @@ iframe{
 </header>
 
 <div id="warning">
-<strong class="wait" id="warningTitle">WAIT</strong>
-<span id="warningText">
-Checking market setup and trade validity...
-</span>
+<strong id="warningTitle" class="gold">WAIT</strong>
+<div class="sub" id="warningText">Checking market conditions...</div>
 </div>
 
-<iframe
- id="engine"
- src="sniper-ai-v18.html"
- title="SNIPER AI Analysis Engine">
-</iframe>
+<div class="card">
+<h2>MARKET DATA</h2>
+<div class="grid">
+<div class="item"><small>SYMBOL</small><strong>XAUUSD GOLD</strong></div>
+<div class="item"><small>LIVE PRICE</small><strong id="price">Loading...</strong></div>
+<div class="item"><small>DATA SOURCE</small><strong id="source">Connecting...</strong></div>
+<div class="item"><small>LAST UPDATE</small><strong id="updated">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>AI SIGNAL</h2>
+<div class="status gold" id="signal">WAIT</div>
+<div class="sub" style="text-align:center" id="reason">Waiting for market data</div>
+</div>
+
+<div class="card">
+<h2>ENTRY ZONE ALERT</h2>
+<div class="status gold" id="zoneStatus">WAITING</div>
+<div class="sub" id="zoneReason" style="text-align:center">Waiting for a fresh setup.</div>
+<div class="grid" style="margin-top:12px">
+<div class="item"><small>ENTRY PRICE</small><strong id="zoneEntry">--</strong></div>
+<div class="item"><small>ENTRY ZONE</small><strong id="zoneRange">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>LIVE TRADE VALIDITY</h2>
+<div class="status gold" id="validity">CHECKING...</div>
+<div class="sub" id="validityReason" style="text-align:center">Checking setup...</div>
+<div class="grid" style="margin-top:12px">
+<div class="item"><small>PRICE DIFFERENCE</small><strong id="difference">--</strong></div>
+<div class="item"><small>SETUP STATUS</small><strong id="setupStatus">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>M15 TREND CONFIRMATION</h2>
+<div class="grid">
+<div class="item"><small>15-MINUTE TREND</small><strong id="trend">--</strong></div>
+<div class="item"><small>EMA 20</small><strong id="ema20">--</strong></div>
+<div class="item"><small>EMA 50</small><strong id="ema50">--</strong></div>
+<div class="item"><small>TREND STATUS</small><strong id="trendstatus">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>M5 SNIPER ENTRY ANALYSIS</h2>
+<div class="grid">
+<div class="item"><small>M5 MOMENTUM</small><strong id="momentum">--</strong></div>
+<div class="item"><small>RSI 14</small><strong id="rsi">--</strong></div>
+<div class="item"><small>EMA 20</small><strong id="m5ema">--</strong></div>
+<div class="item"><small>ATR 14</small><strong id="atr">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>ADVANCED CONFIRMATION</h2>
+<div class="grid">
+<div class="item"><small>M15 TREND</small><strong id="c1">--</strong></div>
+<div class="item"><small>M5 MOMENTUM</small><strong id="c2">--</strong></div>
+<div class="item"><small>RSI CONFIRMATION</small><strong id="c3">--</strong></div>
+<div class="item"><small>PRICE ALIGNMENT</small><strong id="c4">--</strong></div>
+<div class="item full"><small>MARKET STRUCTURE</small><strong id="c5">--</strong></div>
+</div>
+<p id="score" class="gold">BUY 0/5 | SELL 0/5</p>
+</div>
+
+<div class="card">
+<h2>LIQUIDITY ANALYSIS</h2>
+<div class="grid">
+<div class="item"><small>LIQUIDITY SWEEP</small><strong id="sweep">--</strong></div>
+<div class="item"><small>MARKET STRUCTURE</small><strong id="structure">--</strong></div>
+<div class="item"><small>SUPPORT</small><strong id="support">--</strong></div>
+<div class="item"><small>RESISTANCE</small><strong id="resistance">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>SMART RETEST CONFIRMATION</h2>
+<div class="grid">
+<div class="item"><small>EMA20 RETEST</small><strong id="retest">--</strong></div>
+<div class="item"><small>RETEST CANDLE</small><strong id="retestcandle">--</strong></div>
+<div class="item full"><small>RETEST QUALITY</small><strong id="retestQuality">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>TRADE SETUP</h2>
+<div class="grid">
+<div class="item"><small>DIRECTION</small><strong id="direction">WAIT</strong></div>
+<div class="item"><small>ENTRY</small><strong id="entry">--</strong></div>
+<div class="item"><small>STOP LOSS</small><strong id="sl">--</strong></div>
+<div class="item"><small>TAKE PROFIT 1</small><strong id="tp1">--</strong></div>
+<div class="item"><small>TAKE PROFIT 2</small><strong id="tp2">--</strong></div>
+<div class="item"><small>TAKE PROFIT 3</small><strong id="tp3">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>SIGNAL HISTORY</h2>
+<div id="history"><p class="note">No saved signals yet.</p></div>
+<button onclick="clearHistory()" style="margin-top:12px">CLEAR SIGNAL HISTORY</button>
+</div>
+
+<div class="card">
+<button onclick="loadData()">REFRESH MARKET ANALYSIS</button>
+<p class="note">Analytical signals only. No broker connection or automatic trading. Verify prices, spreads and setups on Deriv MT5. Test on demo first.</p>
+<p class="note" id="error"></p>
+</div>
 
 <script>
-const title=document.getElementById("warningTitle");
-const message=document.getElementById("warningText");
-const frame=document.getElementById("engine");
+const BASE="https://biquote.io/api/XAUUSD";
+let busy=false,currentSetup=null,historyItems=[];
 
-function updateWarning(){
+function $(id){return document.getElementById(id)}
+function show(id,value,cls){
+ $(id).textContent=value;
+ if(cls)$(id).className=cls;
+}
+function fmt(v){return Number.isFinite(v)?v.toFixed(2):"--"}
+
+function ema(a,p){
+ if(a.length<p)return NaN;
+ let k=2/(p+1),r=a.slice(0,p).reduce((x,y)=>x+y,0)/p;
+ for(let i=p;i<a.length;i++)r=a[i]*k+r*(1-k);
+ return r;
+}
+
+function rsi(a,p=14){
+ if(a.length<p+1)return NaN;
+ let g=0,l=0;
+ for(let i=1;i<=p;i++){
+  let d=a[i]-a[i-1];
+  if(d>0)g+=d;else l-=d;
+ }
+ g/=p;l/=p;
+ for(let i=p+1;i<a.length;i++){
+  let d=a[i]-a[i-1];
+  g=(g*(p-1)+Math.max(d,0))/p;
+  l=(l*(p-1)+Math.max(-d,0))/p;
+ }
+ return l===0?100:100-100/(1+g/l);
+}
+
+function atr(b,p=14){
+ if(b.length<p+1)return NaN;
+ let r=[];
+ for(let i=1;i<b.length;i++){
+  let x=b[i],y=b[i-1];
+  r.push(Math.max(x.high-x.low,
+   Math.abs(x.high-y.close),Math.abs(x.low-y.close)));
+ }
+ return r.slice(-p).reduce((a,c)=>a+c,0)/p;
+}
+
+function cleanBars(data){
+ let list=Array.isArray(data)?data:data.bars;
+ if(!Array.isArray(list))throw Error("Candle data format not recognised");
+ return list.filter(b=>b.isOpen!==true)
+ .map(b=>({open:+b.open,high:+b.high,low:+b.low,close:+b.close,time:b.time}))
+ .filter(b=>[b.open,b.high,b.low,b.close].every(Number.isFinite))
+ .sort((a,b)=>new Date(a.time)-new Date(b.time));
+}
+
+async function getJSON(url){
+ let r=await fetch(url,{cache:"no-store"});
+ if(!r.ok)throw Error("Market request failed: "+r.status);
+ return r.json();
+}
+
+function confirmation(id,pass){
+ show(id,pass?"MET":"NOT MET",pass?"green":"red");
+}
+
+function loadHistory(){
  try{
-  const doc=frame.contentDocument;
-  if(!doc)return;
+  historyItems=JSON.parse(localStorage.getItem("sniperAI19History")||"[]");
+  if(!Array.isArray(historyItems))historyItems=[];
+ }catch(e){historyItems=[]}
+ renderHistory();
+}
 
-  const validity=doc.getElementById("validity");
-  const zone=doc.getElementById("zoneStatus");
-  const signal=doc.getElementById("signal");
+function saveHistory(side,entry,sl,tp1,tp2,tp3){
+ let latest=historyItems[0];
+ if(latest&&latest.side===side&&Math.abs(latest.entry-entry)<0.05)return;
+ historyItems.unshift({side,entry,sl,tp1,tp2,tp3,time:new Date().toLocaleString()});
+ historyItems=historyItems.slice(0,15);
+ try{localStorage.setItem("sniperAI19History",JSON.stringify(historyItems))}catch(e){}
+ renderHistory();
+}
 
-  if(!validity||!zone||!signal)return;
+function renderHistory(){
+ let el=$("history");
+ if(!historyItems.length){
+  el.innerHTML='<p class="note">No saved signals yet.</p>';return;
+ }
+ el.innerHTML=historyItems.map(h=>
+ '<div class="history"><strong class="'+(h.side==="BUY"?"green":"red")+'">'+h.side+'</strong>'+
+ ' • Entry '+fmt(h.entry)+'<br>SL '+fmt(h.sl)+
+ ' • TP1 '+fmt(h.tp1)+' • TP2 '+fmt(h.tp2)+' • TP3 '+fmt(h.tp3)+
+ '<br><span class="sub">'+h.time+'</span></div>'
+ ).join("");
+}
 
-  const v=validity.textContent.trim();
-  const z=zone.textContent.trim();
-  const s=signal.textContent.trim();
+function clearHistory(){
+ if(!confirm("Clear saved signal history on this phone?"))return;
+ historyItems=[];
+ try{localStorage.removeItem("sniperAI19History")}catch(e){}
+ renderHistory();
+}
 
-  if(v.includes("INVALID")||
-     z.includes("INVALID")||
-     z.includes("MISSED")){
-    title.textContent="DO NOT ENTER";
-    title.className="danger";
-    message.textContent=
-     "This setup is invalid or the entry has been missed. Wait for a fresh signal.";
-  }
-  else if(v.includes("PASSED")){
-    title.textContent="DO NOT CHASE";
-    title.className="danger";
-    message.textContent=
-     "Price has moved beyond the entry zone. Wait for a new setup.";
-  }
-  else if(v.includes("IN ENTRY ZONE")||
-          z.includes("ENTRY ZONE REACHED")){
-    title.textContent="CHECK ENTRY";
-    title.className="safe";
-    message.textContent=
-     "Price reached the calculated zone. Confirm the closed M5 candle, spread and stop loss on Deriv MT5.";
-  }
-  else if(s==="WAIT"){
-    title.textContent="WAIT";
-    title.className="wait";
-    message.textContent=
-     "No complete five-confirmation setup. Do not enter.";
-  }
-  else{
-    title.textContent="WAIT FOR ENTRY";
-    title.className="wait";
-    message.textContent=
-     "Signal detected. Wait for price to reach its entry zone and verify on MT5.";
-  }
- }catch(e){
-  title.textContent="CHECKING";
-  title.className="wait";
-  message.textContent=
-   "Waiting for the analysis engine to load.";
+function warning(title,message,cls){
+ show("warningTitle",title,cls);
+ show("warningText",message);
+}
+
+function checkValidity(price){
+ if(!currentSetup){
+  show("validity","NO ACTIVE SETUP","gold");
+  show("validityReason","Waiting for a fresh signal.");
+  show("difference","--");show("setupStatus","NO SETUP");
+  show("zoneStatus","WAITING","gold");
+  show("zoneReason","Waiting for a fresh setup.");
+  show("zoneEntry","--");show("zoneRange","--");
+  warning("WAIT","No complete five-confirmation setup. Do not enter.","gold");
+  return;
+ }
+ const s=currentSetup,diff=price-s.entry;
+ const lower=s.entry-s.zoneWidth,upper=s.entry+s.zoneWidth;
+ show("difference",(diff>0?"+":"")+fmt(diff));
+ show("zoneEntry",fmt(s.entry));
+ show("zoneRange",fmt(lower)+" - "+fmt(upper));
+
+ let invalid=s.side==="BUY"?price<=s.sl:price>=s.sl;
+ let missed=s.side==="BUY"?price>upper:price<lower;
+
+ if(invalid){
+  show("validity","INVALID — STOP CROSSED","red");
+  show("validityReason","Price has crossed the setup stop loss.");
+  show("setupStatus","INVALID","red");
+  show("zoneStatus","INVALID","red");
+  show("zoneReason","Stop loss level has been crossed.");
+  warning("DO NOT ENTER","This setup is invalid. Wait for a fresh signal.","red");
+ }else if(missed){
+  show("validity","ENTRY ZONE PASSED","red");
+  show("validityReason","Price has moved beyond the entry zone. Do not chase.");
+  show("setupStatus","MISSED","red");
+  show("zoneStatus","MISSED ENTRY","red");
+  show("zoneReason","Wait for a fresh setup.");
+  warning("DO NOT CHASE","The entry zone has been missed. Wait for a new setup.","red");
+ }else if(Math.abs(diff)<=s.zoneWidth){
+  show("validity","PRICE IN ENTRY ZONE","green");
+  show("validityReason","Price is near the calculated entry. Confirm on MT5.");
+  show("setupStatus","IN ZONE","green");
+  show("zoneStatus","ENTRY ZONE REACHED","green");
+  show("zoneReason","Confirm the closed M5 candle and spread on MT5.");
+  warning("CHECK ENTRY","Price reached the zone. Confirm conditions on Deriv MT5.","green");
+ }else{
+  show("validity","WAITING FOR ENTRY","gold");
+  show("validityReason","Price has not reached the entry zone yet.");
+  show("setupStatus","PENDING","gold");
+  show("zoneStatus","WAITING","gold");
+  show("zoneReason","Waiting for price to approach the entry zone.");
+  warning("WAIT FOR ENTRY","Signal detected. Wait for price to reach the entry zone.","gold");
  }
 }
 
-frame.addEventListener("load",updateWarning);
-setInterval(updateWarning,2000);
-</script>
+async function loadData(){
+ if(busy)return;
+ busy=true;show("error","Loading market data...");
+ try{
+  const [quote,m5raw,m15raw]=await Promise.all([
+   getJSON(BASE),
+   getJSON(BASE+"/ohlc?interval=5m&limit=100"),
+   getJSON(BASE+"/ohlc?interval=15m&limit=100")
+  ]);
+  let m5=cleanBars(m5raw),m15=cleanBars(m15raw);
+  if(m5.length<55||m15.length<55)throw Error("Not enough closed candles.");
 
+  let last=m5[m5.length-1],prev=m5[m5.length-2];
+  let c5=m5.map(b=>b.close),c15=m15.map(b=>b.close);
+  let e20=ema(c5,20),e20_15=ema(c15,20),e50_15=ema(c15,50);
+  let rv=rsi(c5),av=atr(m5);
+  if(![e20,e20_15,e50_15,rv,av].every(Number.isFinite))
+   throw Error("Indicator calculation incomplete.");
+
+  let trend=e20_15>e50_15?"BULLISH":e20_15<e50_15?"BEARISH":"MIXED";
+  let momentum=last.close>e20&&last.close>prev.close?"BULLISH":
+   last.close<e20&&last.close<prev.close?"BEARISH":"MIXED";
+
+  let ref=m5.slice(-22,-2);
+  let support=Math.min(...ref.map(b=>b.low));
+  let resistance=Math.max(...ref.map(b=>b.high));
+  let sweepBuy=prev.low<support&&last.close>support;
+  let sweepSell=prev.high>resistance&&last.close<resistance;
+  let sweep=sweepBuy?"BULLISH SWEEP":sweepSell?"BEARISH SWEEP":"NONE";
+  let structure=last.close>resistance?"BULLISH BREAKOUT":
+   last.close<support?"BEARISH BREAKOUT":"RANGE";
+
+  let buy=[trend==="BULLISH",momentum==="BULLISH",rv>=50&&rv<70,
+   last.close>e20,structure==="BULLISH BREAKOUT"];
+  let sell=[trend==="BEARISH",momentum==="BEARISH",rv<=50&&rv>30,
+   last.close<e20,structure==="BEARISH BREAKOUT"];
+  let bc=buy.filter(Boolean).length,sc=sell.filter(Boolean).length;
+  let side=bc===5?"BUY":sc===5?"SELL":"WAIT";
+
+  let rb=last.low<=e20+av*.25&&last.close>e20&&last.close>last.open;
+  let rs=last.high>=e20-av*.25&&last.close<e20&&last.close<last.open;
+  let retest=rb?"BULLISH RETEST":rs?"BEARISH RETEST":"NO CONFIRMED RETEST";
+
+  let price=Number(quote.bid??quote.last??quote.price);
+  if(!Number.isFinite(price)||price<=0)price=last.close;
+
+  show("price",fmt(price));
+  show("source","Connected","green");
+  show("updated",new Date().toLocaleTimeString());
+  show("trend",trend,trend==="BULLISH"?"green":trend==="BEARISH"?"red":"gold");
+  show("ema20",fmt(e20_15));show("ema50",fmt(e50_15));
+  show("trendstatus",trend==="MIXED"?"NO CLEAR TREND":"TREND DETECTED");
+  show("momentum",momentum,momentum==="BULLISH"?"green":momentum==="BEARISH"?"red":"gold");
+  show("rsi",fmt(rv));show("m5ema",fmt(e20));show("atr",fmt(av));
+
+  let checks=side==="SELL"?sell:buy;
+  checks.forEach((v,i)=>confirmation("c"+(i+1),v));
+  show("score","BUY "+bc+"/5 | SELL "+sc+"/5");
+  show("sweep",sweep);
+  show("structure",structure);
+  show("support",fmt(support));show("resistance",fmt(resistance));
+  show("retest",retest);
+  show("retestcandle",last.close>last.open?"BULLISH":last.close<last.open?"BEARISH":"NEUTRAL");
+  show("retestQuality",rb&&trend==="BULLISH"?"BULLISH RETEST CONFIRMED":
+   rs&&trend==="BEARISH"?"BEARISH RETEST CONFIRMED":"WAIT FOR RETEST");
+
+  show("signal",side,side==="BUY"?"green":side==="SELL"?"red":"gold");
+  show("reason",side==="WAIT"?"Waiting for all five confirmations":
+   "All five "+side+" confirmations met");
+  show("direction",side,side==="BUY"?"green":side==="SELL"?"red":"gold");
+
+  if(side!=="WAIT"){
+   let risk=av*1.5,entry=last.close;
+   let stop=side==="BUY"?entry-risk:entry+risk;
+   let tp1=side==="BUY"?entry+risk:entry-risk;
+   let tp2=side==="BUY"?entry+2*risk:entry-2*risk;
+   let tp3=side==="BUY"?entry+3*risk:entry-3*risk;
+   currentSetup={side,entry,sl:stop,tp1,tp2,tp3,zoneWidth:av*.2};
+   show("entry",fmt(entry));show("sl",fmt(stop));
+   show("tp1",fmt(tp1));show("tp2",fmt(tp2));show("tp3",fmt(tp3));
+   saveHistory(side,entry,stop,tp1,tp2,tp3);
+  }else{
+   currentSetup=null;
+   ["entry","sl","tp1","tp2","tp3"].forEach(id=>show(id,"--"));
+  }
+  checkValidity(price);
+  show("error","Analysis completed using closed candles.");
+ }catch(err){
+  currentSetup=null;
+  show("source","Connection issue","red");
+  show("signal","WAIT","gold");
+  show("reason","Market data unavailable");
+  warning("WAIT","Market data unavailable. Do not enter a trade.","gold");
+  show("error",err.message+" — Check internet and refresh.");
+ }finally{busy=false}
+}
+
+loadHistory();
+loadData();
+setInterval(loadData,60000);
+</script>
 </body>
 </html>
