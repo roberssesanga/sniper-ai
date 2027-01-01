@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SNIPER AI v29</title>
+<title>SNIPER AI v30</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080d18;color:#eef3ff;font-family:Arial}
@@ -19,23 +19,27 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 .gold{background:#e8bd55;color:#101827}
 .dark{background:#34445d;color:white}
 .status{font-weight:bold;font-size:17px;color:#e8bd55;margin:12px 0}
-.result{line-height:1.9;font-size:14px;overflow-wrap:anywhere}
+.result{line-height:1.9;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>SNIPER AI</h1>
-<div class="sub">INTELLIGENT FOREX SIGNAL ENGINE • V29</div>
+<div class="sub">INTELLIGENT FOREX SIGNAL ENGINE • V30</div>
 </header>
 
 <div class="card">
 <h2>MARKET CONTROL</h2>
 <label>Trading pair</label>
 <select id="symbol">
-<option>XAUUSD</option><option>EURUSD</option>
-<option>GBPUSD</option><option>USDJPY</option>
-<option>USDCHF</option><option>AUDUSD</option>
+<option>XAUUSD</option>
+<option>EURUSD</option>
+<option>GBPUSD</option>
+<option>USDJPY</option>
+<option>USDCHF</option>
+<option>AUDUSD</option>
 <option>USDCAD</option>
 </select>
 <label>Current market price</label>
@@ -45,6 +49,7 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 <div class="card">
 <h2>MARKET CONFIRMATIONS</h2>
 <p class="small">Enter readings from your MT5 chart. These are manual confirmations, not automatic market analysis.</p>
+
 <label>M15 trend</label>
 <select id="trend">
 <option value="">Select M15 trend</option>
@@ -52,6 +57,7 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 <option value="SELL">BEARISH</option>
 <option value="NONE">SIDEWAYS / UNCLEAR</option>
 </select>
+
 <label>M5 entry direction</label>
 <select id="momentum">
 <option value="">Select M5 direction</option>
@@ -59,8 +65,10 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 <option value="SELL">SELL</option>
 <option value="NONE">NO CONFIRMATION</option>
 </select>
+
 <label>RSI (14)</label>
 <input id="rsi" type="number" min="0" max="100" placeholder="Enter RSI">
+
 <label>Liquidity sweep</label>
 <select id="sweep">
 <option value="">Select liquidity condition</option>
@@ -68,8 +76,10 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 <option value="SELL">Bearish sweep confirmed</option>
 <option value="NONE">No sweep / unclear</option>
 </select>
+
 <label>ATR (14) on M5</label>
 <input id="atr" type="number" min="0" step="any" placeholder="Enter M5 ATR">
+
 <button class="gold" onclick="analyse()">ANALYSE SIGNAL</button>
 </div>
 
@@ -87,26 +97,40 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 
 <div class="card">
 <h2>TRADE VALIDITY CHECKER</h2>
+
 <label>Direction</label>
 <select id="direction">
 <option value="">Select direction</option>
 <option value="BUY">BUY</option>
 <option value="SELL">SELL</option>
 </select>
+
 <label>Entry price</label>
 <input id="entry" type="number" step="any">
+
 <label>Stop loss</label>
 <input id="sl" type="number" step="any">
+
 <div class="grid">
-<div><label>TP1</label><input id="tp1" type="number" step="any"></div>
-<div><label>TP2</label><input id="tp2" type="number" step="any"></div>
+<div>
+<label>TP1</label>
+<input id="tp1" type="number" step="any">
 </div>
+<div>
+<label>TP2</label>
+<input id="tp2" type="number" step="any">
+</div>
+</div>
+
 <label>TP3</label>
 <input id="tp3" type="number" step="any">
+
 <label>Setup expiry (minutes)</label>
 <input id="expiry" type="number" min="1" max="1440" value="30">
+
 <button class="gold" onclick="checkTrade()">CHECK TRADE VALIDITY</button>
 <button class="dark" onclick="clearTrade()">CLEAR SETUP</button>
+
 <div class="status" id="validity">WAITING FOR SETUP</div>
 <div class="result" id="details"></div>
 </div>
@@ -114,12 +138,22 @@ button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:100%;margi
 <div class="card">
 <h2>SMART TRADE PROTECTION</h2>
 <div class="result" id="protection">No active setup.</div>
-<p class="small">Entry-missed tolerance: 0.25 × M5 ATR from the generated entry. Expiry is checked when you press the validity button. Manual price mode does not monitor the market in the background.</p>
+<p class="small">
+TP1 and TP2 are milestones. TP3 completes the setup.
+Entry-missed tolerance: 0.25 × M5 ATR from generated entry.
+Expiry is checked when you press the validity button.
+Manual price mode does not monitor the market in the background.
+</p>
 </div>
 
 <div class="card">
 <h2>SAFETY INFORMATION</h2>
-<p class="small">SNIPER AI uses manually entered chart readings and prices. It does not read live MT5 candles or execute trades. Always confirm M15 trend and M5 entry on MT5. Calculated levels are estimates, not guaranteed risk limits.</p>
+<p class="small">
+SNIPER AI uses manually entered chart readings and prices.
+It does not read live MT5 candles or execute trades.
+Always confirm M15 trend and M5 entry on MT5.
+Calculated levels are estimates, not guaranteed risk limits.
+</p>
 </div>
 
 <script>
@@ -131,7 +165,9 @@ function val(id){
 }
 
 function analyse(){
- const p=val("price"),r=val("rsi"),a=val("atr");
+ const p=val("price");
+ const r=val("rsi");
+ const a=val("atr");
  const t=document.getElementById("trend").value;
  const m=document.getElementById("momentum").value;
  const s=document.getElementById("sweep").value;
@@ -139,30 +175,50 @@ function analyse(){
  latest=null;
  document.getElementById("levels").innerText="No valid signal yet.";
 
- if(!Number.isFinite(p)||p<=0||!Number.isFinite(a)||a<=0||
- !Number.isFinite(r)||r<0||r>100||!t||!m||!s){
+ if(!Number.isFinite(p)||p<=0||
+ !Number.isFinite(a)||a<=0||
+ !Number.isFinite(r)||r<0||r>100||
+ !t||!m||!s){
   document.getElementById("signal").innerText="DATA REQUIRED";
   document.getElementById("checks").innerText="Complete all market fields.";
   return;
  }
 
- const buy=[t==="BUY",m==="BUY",r>=50&&r<70,s==="BUY",a>0];
- const sell=[t==="SELL",m==="SELL",r<=50&&r>30,s==="SELL",a>0];
+ const buy=[
+  t==="BUY",
+  m==="BUY",
+  r>=50&&r<70,
+  s==="BUY",
+  a>0
+ ];
+
+ const sell=[
+  t==="SELL",
+  m==="SELL",
+  r<=50&&r>30,
+  s==="SELL",
+  a>0
+ ];
+
  const bc=buy.filter(Boolean).length;
  const sc=sell.filter(Boolean).length;
 
- document.getElementById("checks").innerHTML=
- "M15 trend: "+t+"<br>M5 direction: "+m+
- "<br>RSI: "+r+"<br>Liquidity sweep: "+s+
- "<br>ATR: "+a+"<br>BUY confirmations: "+bc+"/5"+
- "<br>SELL confirmations: "+sc+"/5";
+ document.getElementById("checks").innerText=
+ "M15 trend: "+t+
+ "\nM5 direction: "+m+
+ "\nRSI: "+r+
+ "\nLiquidity sweep: "+s+
+ "\nATR: "+a+
+ "\nBUY confirmations: "+bc+"/5"+
+ "\nSELL confirmations: "+sc+"/5";
 
  let dir="";
  if(bc===5)dir="BUY";
  else if(sc===5)dir="SELL";
 
  if(!dir){
-  document.getElementById("signal").innerText="WAIT - CONFIRMATIONS INCOMPLETE";
+  document.getElementById("signal").innerText=
+  "WAIT - CONFIRMATIONS INCOMPLETE";
   return;
  }
 
@@ -174,14 +230,18 @@ function analyse(){
  const tp3=dir==="BUY"?entry+distance*3:entry-distance*3;
 
  latest={dir,entry,sl,tp1,tp2,tp3,atr:a};
- document.getElementById("signal").innerText=dir+" SIGNAL - REVIEW MT5";
- document.getElementById("levels").innerHTML=
- "DIRECTION: "+dir+"<br>ENTRY: "+entry.toFixed(5)+
- "<br>STOP LOSS: "+sl.toFixed(5)+
- "<br>TP1: "+tp1.toFixed(5)+
- "<br>TP2: "+tp2.toFixed(5)+
- "<br>TP3: "+tp3.toFixed(5)+
- "<br>LEVEL METHOD: 1.5 × M5 ATR";
+
+ document.getElementById("signal").innerText=
+ dir+" SIGNAL - REVIEW MT5";
+
+ document.getElementById("levels").innerText=
+ "DIRECTION: "+dir+
+ "\nENTRY: "+entry.toFixed(5)+
+ "\nSTOP LOSS: "+sl.toFixed(5)+
+ "\nTP1: "+tp1.toFixed(5)+
+ "\nTP2: "+tp2.toFixed(5)+
+ "\nTP3: "+tp3.toFixed(5)+
+ "\nLEVEL METHOD: 1.5 × M5 ATR";
 }
 
 function useSetup(){
@@ -189,57 +249,85 @@ function useSetup(){
   alert("No confirmed signal. Analyse a fresh setup first.");
   return;
  }
- if(active && active.state==="ACTIVE"){
+
+ if(active&&active.state==="ACTIVE"){
   alert("An active setup already exists. Check or clear it first.");
   return;
  }
+
  const ids=["direction","entry","sl","tp1","tp2","tp3"];
- const values=[latest.dir,latest.entry,latest.sl,latest.tp1,latest.tp2,latest.tp3];
- ids.forEach((id,i)=>document.getElementById(id).value=values[i]);
+ const values=[
+  latest.dir,latest.entry,latest.sl,
+  latest.tp1,latest.tp2,latest.tp3
+ ];
+
+ ids.forEach((id,i)=>{
+  document.getElementById(id).value=values[i];
+ });
+
  active={
   ...latest,
   symbol:document.getElementById("symbol").value,
   created:Date.now(),
-  state:"ACTIVE"
+  state:"ACTIVE",
+  highestTarget:0
  };
- document.getElementById("validity").innerText="NEW SETUP LOADED - CHECK PRICE";
- document.getElementById("protection").innerText="ACTIVE - Fresh setup loaded. Expiry timer started.";
+
+ document.getElementById("validity").innerText=
+ "NEW SETUP LOADED - CHECK PRICE";
+
+ document.getElementById("protection").innerText=
+ "ACTIVE - Fresh setup loaded. Expiry timer started.";
+
  document.getElementById("details").innerText="";
 }
 
 function checkTrade(){
- const p=val("price"),e=val("entry"),s=val("sl");
- const t1=val("tp1"),t2=val("tp2"),t3=val("tp3");
+ const p=val("price");
+ const e=val("entry");
+ const s=val("sl");
+ const t1=val("tp1");
+ const t2=val("tp2");
+ const t3=val("tp3");
  const d=document.getElementById("direction").value;
  const out=document.getElementById("validity");
 
- if(!Number.isFinite(p)||p<=0||!Number.isFinite(e)||e<=0||
- !Number.isFinite(s)||s<=0||!Number.isFinite(t1)||t1<=0||
- !Number.isFinite(t2)||t2<=0||!Number.isFinite(t3)||t3<=0||!d){
+ if(!Number.isFinite(p)||p<=0||
+ !Number.isFinite(e)||e<=0||
+ !Number.isFinite(s)||s<=0||
+ !Number.isFinite(t1)||t1<=0||
+ !Number.isFinite(t2)||t2<=0||
+ !Number.isFinite(t3)||t3<=0||!d){
   out.innerText="DATA REQUIRED";
   return;
  }
 
  const good=d==="BUY"?
- s<e&&e<t1&&t1<t2&&t2<t3:
- s>e&&e>t1&&t1>t2&&t2>t3;
+ (s<e&&e<t1&&t1<t2&&t2<t3):
+ (s>e&&e>t1&&t1>t2&&t2>t3);
 
- if(!good){out.innerText="INVALID TRADE LEVELS";return;}
+ if(!good){
+  out.innerText="INVALID TRADE LEVELS";
+  return;
+ }
 
- if(!active || active.state!=="ACTIVE"){
+ if(!active||active.state!=="ACTIVE"){
   out.innerText="NO ACTIVE SIGNAL - GENERATE FRESH SETUP";
-  document.getElementById("protection").innerText="BLOCKED - A fresh signal must be loaded.";
+  document.getElementById("protection").innerText=
+  "BLOCKED - A fresh signal must be loaded.";
   return;
  }
 
  if(active.dir!==d||active.entry!==e){
   active.state="INVALID";
   out.innerText="INVALID - SETUP CHANGED";
-  document.getElementById("protection").innerText="BLOCKED - Setup values were changed. Generate a fresh signal.";
+  document.getElementById("protection").innerText=
+  "BLOCKED - Setup values were changed. Generate a fresh signal.";
   return;
  }
 
  const minutes=val("expiry");
+
  if(!Number.isFinite(minutes)||minutes<1||minutes>1440){
   out.innerText="INVALID EXPIRY VALUE";
   return;
@@ -250,54 +338,97 @@ function checkTrade(){
  const diff=p-e;
  const tolerance=active.atr*0.25;
 
- const detail=
+ document.getElementById("details").innerText=
  "Price difference: "+(diff>=0?"+":"")+diff.toFixed(5)+
- "\nEntry: "+e+"\nStop loss: "+s+
- "\nTP1: "+t1+"\nTP2: "+t2+"\nTP3: "+t3;
+ "\nEntry: "+e+
+ "\nStop loss: "+s+
+ "\nTP1: "+t1+
+ "\nTP2: "+t2+
+ "\nTP3: "+t3;
 
- document.getElementById("details").innerText=detail;
-
- if(d==="BUY"&&p<=s || d==="SELL"&&p>=s){
+ // Stop-loss protection
+ if((d==="BUY"&&p<=s)||(d==="SELL"&&p>=s)){
   active.state="INVALID";
   out.innerText="INVALID - STOP CROSSED";
- }else if(d==="BUY"&&p>=t3 || d==="SELL"&&p<=t3){
+ }
+
+ // TP3 is the only target that completes the setup
+ else if((d==="BUY"&&p>=t3)||(d==="SELL"&&p<=t3)){
+  active.highestTarget=3;
   active.state="COMPLETE";
   out.innerText="TP3 REACHED - TARGET COMPLETE";
- }else if(d==="BUY"&&p>=t2 || d==="SELL"&&p<=t2){
-  active.state="COMPLETE";
-  out.innerText="TP2 REACHED - REVIEW TRADE";
- }else if(d==="BUY"&&p>=t1 || d==="SELL"&&p<=t1){
-  active.state="COMPLETE";
-  out.innerText="TP1 REACHED - REVIEW TRADE";
- }else if(elapsed>=minutes){
+ }
+
+ // TP2 is a milestone, not completion
+ else if((d==="BUY"&&p>=t2)||(d==="SELL"&&p<=t2)){
+  active.highestTarget=Math.max(active.highestTarget,2);
+  active.state="ACTIVE";
+  out.innerText="TP2 REACHED - MONITOR TP3";
+ }
+
+ // TP1 is a milestone, not completion
+ else if((d==="BUY"&&p>=t1)||(d==="SELL"&&p<=t1)){
+  active.highestTarget=Math.max(active.highestTarget,1);
+  active.state="ACTIVE";
+  out.innerText="TP1 REACHED - MONITOR TP2";
+ }
+
+ // Expiry protection
+ else if(elapsed>=minutes){
   active.state="EXPIRED";
   out.innerText="INVALID - SETUP EXPIRED";
- }else if(d==="BUY"&&p>e+tolerance || d==="SELL"&&p<e-tolerance){
+ }
+
+ // Entry-missed protection
+ else if((d==="BUY"&&p>e+tolerance)||
+         (d==="SELL"&&p<e-tolerance)){
   active.state="INVALID";
   out.innerText="INVALID - ENTRY MISSED";
- }else if(d==="BUY"&&p>=e || d==="SELL"&&p<=e){
-  out.innerText="ENTRY REACHED - VERIFY MT5";
- }else{
-  out.innerText=d==="BUY"?"WAITING - PRICE BELOW ENTRY":"WAITING - PRICE ABOVE ENTRY";
  }
+
+ // Entry reached
+ else if((d==="BUY"&&p>=e)||(d==="SELL"&&p<=e)){
+  out.innerText="ENTRY REACHED - VERIFY MT5";
+ }
+
+ // Waiting for entry
+ else{
+  out.innerText=d==="BUY"?
+  "WAITING - PRICE BELOW ENTRY":
+  "WAITING - PRICE ABOVE ENTRY";
+ }
+
+ let progress="NO TARGET REACHED";
+ if(active.highestTarget===1)progress="TP1 REACHED - TP2 NEXT";
+ if(active.highestTarget===2)progress="TP2 REACHED - TP3 NEXT";
+ if(active.highestTarget===3)progress="TP3 REACHED - COMPLETE";
 
  document.getElementById("protection").innerText=
  "SETUP: "+active.state+
+ "\nTarget progress: "+progress+
  "\nElapsed: "+elapsed.toFixed(1)+" minutes"+
  "\nExpiry limit: "+minutes+" minutes"+
  "\nEntry tolerance: "+tolerance.toFixed(5);
 }
 
 function clearTrade(){
- ["direction","entry","sl","tp1","tp2","tp3"].forEach(id=>{
+ [
+  "direction","entry","sl","tp1","tp2","tp3"
+ ].forEach(id=>{
   document.getElementById(id).value="";
  });
+
  active=null;
  latest=null;
- document.getElementById("validity").innerText="WAITING FOR SETUP";
+
+ document.getElementById("validity").innerText=
+ "WAITING FOR SETUP";
+
  document.getElementById("details").innerText="";
- document.getElementById("protection").innerText="No active setup. Generate a fresh signal.";
+ document.getElementById("protection").innerText=
+ "No active setup. Generate a fresh signal.";
 }
 </script>
+
 </body>
 </html>
