@@ -1,344 +1,183 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SNIPER AI v2.6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNIPER AI</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080d18;color:#edf2ff;font-family:Arial,sans-serif;padding:14px}
-header{text-align:center;padding:12px}
-h1{color:#e7bd55;margin:5px;font-size:27px}
-.sub{color:#9baac4;font-size:12px}
-.card{background:#121c2d;border:1px solid #263750;border-radius:13px;padding:15px;margin:12px 0}
-h2{font-size:14px;color:#e7bd55;margin:0 0 12px}
-.price{font-size:30px;font-weight:bold;text-align:center;margin:8px}
-.status{text-align:center;padding:12px;border-radius:9px;font-weight:bold;background:#263750;color:#f3d477}
-.green{background:#123d30;color:#69e4ae}
-.red{background:#4b2028;color:#ff9aa6}
-.yellow{background:#45391b;color:#ffdc78}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.item{background:#0b1423;padding:11px;border-radius:8px}
-.item small{display:block;color:#91a1bb;font-size:11px;margin-bottom:5px}
-.item strong{font-size:14px;overflow-wrap:anywhere}
-button{border:0;border-radius:8px;padding:12px;background:#d5a83e;color:#111827;font-weight:bold;width:100%;margin-top:8px;font-size:14px}
-button.secondary{background:#263750;color:#fff}
-button.danger{background:#762d39;color:#fff}
-.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #263750;font-size:13px}
-.good{color:#64e2a5}.bad{color:#ff8792}
-.note{font-size:12px;line-height:1.5;color:#aab8ce}
-.footer{text-align:center;color:#8291aa;font-size:11px;padding:15px}
+header{text-align:center;padding:15px}
+h1{color:#e9bd52;margin:5px;font-size:27px}
+.sub{color:#91a0b9;font-size:12px}
+.card{background:#111c2e;border:1px solid #263650;border-radius:13px;padding:15px;margin:13px 0}
+h3{color:#e9bd52;margin:0 0 14px}
+label{display:block;color:#aebbd0;font-size:12px;margin:12px 0 5px}
+input,select{width:100%;padding:12px;background:#091321;border:1px solid #30415c;border-radius:8px;color:white;font-size:16px}
+button{border:0;border-radius:9px;padding:13px;font-weight:bold;font-size:14px;cursor:pointer}
+.actions{display:flex;gap:9px}
+.actions button{flex:1}
+.buy{background:#087d59;color:white}
+.sell{background:#a52c39;color:white}
+.check{background:#d5a83e;color:#111;width:100%;margin-top:15px}
+.reset{background:#30415c;color:white}
+.result{padding:12px;background:#091321;border-radius:9px;margin-top:10px}
+.good{color:#37d99a}
+.bad{color:#ff6575}
+.warn{color:#f4c45a}
+.big{font-size:21px;font-weight:bold}
+.line{display:flex;justify-content:space-between;gap:8px;margin:11px 0;font-size:13px}
+small{color:#8797b0}
+footer{text-align:center;color:#71819b;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>SNIPER AI</h1>
-<div class="sub">VERSION 2.6 | XAUUSD GOLD SNIPER ENGINE</div>
+<h1>🎯 SNIPER AI</h1>
+<div class="sub">PRECISION FOREX TRADING SYSTEM</div>
+<div class="sub">XAUUSD GOLD • M15 TREND • M5 ENTRY</div>
 </header>
 
 <div class="card">
-<h2>MARKET SESSION PROTECTION</h2>
-<div id="marketStatus" class="status yellow">CHECKING MARKET...</div>
-<p class="note" id="marketNote">Checking calendar and market conditions.</p>
-<div class="grid">
-<div class="item"><small>UGANDA TIME</small><strong id="clock">--:--:--</strong></div>
-<div class="item"><small>BROKER STATUS</small><strong id="brokerStatus">NOT VERIFIED</strong></div>
-</div>
-<button id="brokerBtn" onclick="toggleBroker()">CONFIRM OPEN IN DERIV MT5</button>
-<p class="note">This confirmation is manual. Always check XAUUSD in Deriv MT5. Calendar estimates cannot confirm live broker trading availability.</p>
-</div>
-
-<div class="card">
-<h2>LIVE XAUUSD PRICE</h2>
-<div class="price" id="price">Loading...</div>
-<div class="sub" style="text-align:center" id="connection">Connecting to market data...</div>
-<div class="grid" style="margin-top:12px">
-<div class="item"><small>M15 TREND</small><strong id="trend">WAIT</strong></div>
-<div class="item"><small>M5 MOMENTUM</small><strong id="momentum">WAIT</strong></div>
-</div>
+<h3>MARKET CONTROL</h3>
+<label>Trading instrument</label>
+<select id="symbol">
+<option>XAUUSD</option>
+<option>EURUSD</option>
+<option>GBPUSD</option>
+<option>USDJPY</option>
+<option>USDCHF</option>
+<option>AUDUSD</option>
+<option>USDCAD</option>
+</select>
+<label>Current market price (enter manually)</label>
+<input id="price" type="number" step="any" placeholder="Enter current MT5 price">
+<small>Manual price entry. No live feed is connected.</small>
 </div>
 
 <div class="card">
-<h2>AI CONFIRMATIONS</h2>
-<div id="checks">
-<div class="row"><span>M15 Trend</span><strong>WAIT</strong></div>
-<div class="row"><span>M5 Momentum</span><strong>WAIT</strong></div>
-<div class="row"><span>RSI</span><strong>WAIT</strong></div>
-<div class="row"><span>Price Alignment</span><strong>WAIT</strong></div>
-<div class="row"><span>Market Structure</span><strong>WAIT</strong></div>
+<h3>TRADE SETUP</h3>
+<div class="actions">
+<button class="buy" onclick="direction='BUY';showDirection()">BUY</button>
+<button class="sell" onclick="direction='SELL';showDirection()">SELL</button>
 </div>
-<div class="grid">
-<div class="item"><small>BUY CONFIRMATIONS</small><strong id="buyCount">0 / 5</strong></div>
-<div class="item"><small>SELL CONFIRMATIONS</small><strong id="sellCount">0 / 5</strong></div>
-</div>
+<div id="directionDisplay" class="result warn">Select BUY or SELL</div>
+
+<label>Entry price</label>
+<input id="entry" type="number" step="any" placeholder="Entry">
+<label>Stop loss</label>
+<input id="sl" type="number" step="any" placeholder="Stop loss">
+<label>Take profit 1</label>
+<input id="tp1" type="number" step="any" placeholder="TP1">
+<label>Take profit 2</label>
+<input id="tp2" type="number" step="any" placeholder="TP2">
+<label>Take profit 3</label>
+<input id="tp3" type="number" step="any" placeholder="TP3">
+<button class="check" onclick="validateTrade()">CHECK TRADE VALIDITY</button>
+<button class="reset" style="width:100%;margin-top:9px" onclick="resetTrade()">CLEAR SETUP</button>
 </div>
 
 <div class="card">
-<h2>TRADE SETUP</h2>
-<div id="signal" class="status yellow">WAITING FOR SIGNAL</div>
-<div class="grid" style="margin-top:12px">
-<div class="item"><small>DIRECTION</small><strong id="direction">WAIT</strong></div>
-<div class="item"><small>ENTRY</small><strong id="entry">--</strong></div>
-<div class="item"><small>STOP LOSS</small><strong id="sl">--</strong></div>
-<div class="item"><small>TAKE PROFIT 1</small><strong id="tp1">--</strong></div>
-<div class="item"><small>TAKE PROFIT 2</small><strong id="tp2">--</strong></div>
-<div class="item"><small>TAKE PROFIT 3</small><strong id="tp3">--</strong></div>
-</div>
+<h3>LIVE TRADE VALIDITY</h3>
+<div id="status" class="result warn big">WAITING FOR SETUP</div>
+<div class="line"><span>Price difference</span><b id="difference">--</b></div>
+<div class="line"><span>Entry</span><b id="outEntry">--</b></div>
+<div class="line"><span>Stop loss</span><b id="outSL">--</b></div>
+<div class="line"><span>TP1</span><b id="outTP1">--</b></div>
+<div class="line"><span>TP2</span><b id="outTP2">--</b></div>
+<div class="line"><span>TP3</span><b id="outTP3">--</b></div>
 </div>
 
 <div class="card">
-<h2>LIVE TRADE VALIDITY</h2>
-<div id="validity" class="status yellow">WAITING FOR SETUP</div>
-<div class="grid" style="margin-top:12px">
-<div class="item"><small>PRICE DIFFERENCE</small><strong id="difference">+0.00</strong></div>
-<div class="item"><small>SETUP AGE</small><strong id="age">--</strong></div>
+<h3>SAFETY INFORMATION</h3>
+<div class="result warn">
+MANUAL PRICE MODE
 </div>
-<p class="note" id="validityNote">A setup requires broker-chart verification before entry.</p>
+<p class="sub">Always confirm the M15 trend and M5 entry on your MT5 chart. This checker does not execute trades or receive broker prices automatically.</p>
 </div>
 
-<div class="card">
-<h2>MARKET DATA DETAILS</h2>
-<div class="row"><span>Last update</span><strong id="updated">--</strong></div>
-<div class="row"><span>M15 candles</span><strong id="m15count">--</strong></div>
-<div class="row"><span>M5 candles</span><strong id="m5count">--</strong></div>
-<div class="row"><span>ATR (M5)</span><strong id="atr">--</strong></div>
-<button class="secondary" onclick="refreshData()">REFRESH MARKET DATA</button>
-</div>
-
-<div class="card">
-<h2>SAFETY INFORMATION</h2>
-<p class="note">SNIPER AI is an analysis and signal tool. It does not connect to your Deriv account, execute orders, or guarantee profitable trades. Verify every entry, stop loss and target on MT5. Market data may differ from your broker's quote.</p>
-</div>
-<div class="footer">SNIPER AI v2.6 • DEMO AND ANALYSIS FIRST</div>
+<footer>SNIPER AI • VERSION 26 REPAIR<br>Trade carefully. Protect your capital.</footer>
 
 <script>
-const API={
- price:"https://biquote.io/api/XAUUSD",
- m5:"https://biquote.io/api/XAUUSD/ohlc?interval=5m&limit=100",
- m15:"https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=100"
-};
-let latestPrice=null,m5=[],m15=[],setup=null,brokerConfirmed=false,lastBarTime=null;
-let refreshBusy=false;
+let direction="";
 
-function num(v){
- if(v===null||v===undefined)return NaN;
- if(typeof v==="number")return v;
- if(typeof v==="string")return Number(v);
- return NaN;
+function showDirection(){
+document.getElementById("directionDisplay").textContent=
+"SELECTED DIRECTION: "+direction;
 }
-function candlesFrom(data){
- let a=Array.isArray(data)?data:
- data?.data||data?.candles||data?.result||data?.ohlc||[];
- if(!Array.isArray(a))return [];
- return a.map(c=>({
-  time:c.time??c.timestamp??c.t??0,
-  open:num(c.open??c.o),
-  high:num(c.high??c.h),
-  low:num(c.low??c.l),
-  close:num(c.close??c.c)
- })).filter(c=>[c.open,c.high,c.low,c.close].every(Number.isFinite));
+
+function val(id){
+return Number(document.getElementById(id).value);
 }
-async function getJSON(url){
- const r=await fetch(url,{cache:"no-store"});
- if(!r.ok)throw Error("HTTP "+r.status);
- return await r.json();
+
+function validateTrade(){
+const p=val("price");
+const e=val("entry");
+const s=val("sl");
+const a=val("tp1");
+const b=val("tp2");
+const c=val("tp3");
+const status=document.getElementById("status");
+
+if(!direction||![p,e,s,a,b,c].every(Number.isFinite)||
+[p,e,s,a,b,c].some(x=>x<=0)){
+status.className="result warn big";
+status.textContent="DATA REQUIRED";
+document.getElementById("difference").textContent="--";
+return;
 }
-function extractPrice(d){
- let candidates=[d?.price,d?.last,d?.close,d?.rate,d?.data?.price,d?.data?.last,d?.data?.close];
- for(let x of candidates){let n=num(x);if(Number.isFinite(n)&&n>0)return n}
- return NaN;
+
+let valid=false;
+let message="";
+
+if(direction==="BUY"){
+valid=s<e&&e<a&&a<b&&b<c;
+if(!valid)message="INVALID PRICE ORDER";
+else if(p<=s)message="INVALID - STOP CROSSED";
+else if(p>=c)message="INVALID - TARGET 3 REACHED";
+else if(p>=a)message="TP1 REACHED - REVIEW TRADE";
+else if(p>=e)message="ENTRY REACHED - VERIFY MT5";
+else message="WAIT - PRICE BELOW ENTRY";
+}else{
+valid=s>e&&e>a&&a>b&&b>c;
+if(!valid)message="INVALID PRICE ORDER";
+else if(p>=s)message="INVALID - STOP CROSSED";
+else if(p<=c)message="INVALID - TARGET 3 REACHED";
+else if(p<=a)message="TP1 REACHED - REVIEW TRADE";
+else if(p<=e)message="ENTRY REACHED - VERIFY MT5";
+else message="WAIT - PRICE ABOVE ENTRY";
 }
-function ema(a,p){
- if(a.length<p)return NaN;
- let k=2/(p+1),v=a.slice(0,p).reduce((s,x)=>s+x,0)/p;
- for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);
- return v;
+
+if(!valid)message="INVALID - "+message;
+
+status.textContent=message;
+status.className="result big "+(message.startsWith("INVALID")?"bad":message.startsWith("WAIT")?"warn":"good");
+
+document.getElementById("difference").textContent=
+(p-e>=0?"+":"")+ (p-e).toFixed(2);
+
+document.getElementById("outEntry").textContent=e;
+document.getElementById("outSL").textContent=s;
+document.getElementById("outTP1").textContent=a;
+document.getElementById("outTP2").textContent=b;
+document.getElementById("outTP3").textContent=c;
 }
-function rsi(a,p=14){
- if(a.length<=p)return NaN;
- let gains=0,loss=0;
- for(let i=a.length-p;i<a.length;i++){
-  let d=a[i]-a[i-1];
-  if(d>0)gains+=d;else loss-=d;
- }
- if(loss===0)return 100;
- return 100-100/(1+(gains/p)/(loss/p));
+
+function resetTrade(){
+["price","entry","sl","tp1","tp2","tp3"].forEach(id=>
+document.getElementById(id).value=""
+);
+direction="";
+document.getElementById("directionDisplay").textContent="Select BUY or SELL";
+document.getElementById("status").textContent="WAITING FOR SETUP";
+document.getElementById("status").className="result warn big";
+document.getElementById("difference").textContent="--";
+["outEntry","outSL","outTP1","outTP2","outTP3"].forEach(id=>
+document.getElementById(id).textContent="--"
+);
 }
-function atr(c,p=14){
- if(c.length<=p)return NaN;
- let tr=[];
- for(let i=1;i<c.length;i++){
-  tr.push(Math.max(c[i].high-c[i].low,
-   Math.abs(c[i].high-c[i-1].close),
-   Math.abs(c[i].low-c[i-1].close)));
- }
- return tr.slice(-p).reduce((s,x)=>s+x,0)/p;
-}
-function fmt(n){return Number.isFinite(n)?n.toFixed(2):"--"}
-function setText(id,v){document.getElementById(id).textContent=v}
-function ugandaDate(){
- return new Date(Date.now()+3*60*60*1000);
-}
-function updateClock(){
- let d=ugandaDate();
- setText("clock",d.toISOString().slice(11,19));
-}
-function sessionCheck(){
- let d=ugandaDate(),day=d.getUTCDay(),month=d.getUTCMonth()+1,date=d.getUTCDate();
- let holiday=(month===1&&date===1)||(month===12&&date===25);
- let weekend=day===6||day===0;
- let closed=holiday||weekend;
- let status=document.getElementById("marketStatus");
- if(holiday){
-  status.textContent="MARKET CLOSED — HOLIDAY";
-  status.className="status red";
-  setText("marketNote","Public holiday calendar warning. Confirm the XAUUSD symbol schedule in Deriv MT5.");
- }else if(weekend){
-  status.textContent="WEEKEND — CHECK DERIV MT5";
-  status.className="status red";
-  setText("marketNote","Gold CFD trading is commonly unavailable during weekends. Confirm the exact Deriv schedule.");
- }else{
-  status.textContent=brokerConfirmed?"BROKER OPEN — MANUALLY CONFIRMED":"POSSIBLY OPEN — VERIFY IN MT5";
-  status.className=brokerConfirmed?"status green":"status yellow";
-  setText("marketNote","Weekday calendar estimate only. The app cannot independently verify Deriv trading availability.");
- }
- if(closed)brokerConfirmed=false;
- setText("brokerStatus",brokerConfirmed?"MANUALLY CONFIRMED":"NOT VERIFIED");
- document.getElementById("brokerBtn").disabled=closed;
- document.getElementById("brokerBtn").textContent=closed?"MARKET CALENDAR CLOSED":"CONFIRM OPEN IN DERIV MT5";
- return !closed;
-}
-function toggleBroker(){
- if(!sessionCheck())return;
- brokerConfirmed=!brokerConfirmed;
- sessionCheck();
-}
-function renderChecks(names,buy,sell){
- let html="";
- names.forEach((n,i)=>{
-  let b=buy[i],s=sell[i];
-  let result=b?"BUY PASS":s?"SELL PASS":"WAIT";
-  let cls=b||s?"good":"bad";
-  html+=`<div class="row"><span>${n}</span><strong class="${cls}">${result}</strong></div>`;
- });
- document.getElementById("checks").innerHTML=html;
-}
-function invalidate(message){
- if(setup)setup.invalid=message;
-}
-function updateValidity(){
- if(!setup){
-  setText("validity","WAITING FOR SETUP");
-  setText("validityNote","Waiting for five confirmations and a valid market session.");
-  return;
- }
- let diff=latestPrice-setup.entry;
- let dir=setup.direction;
- let crossed=dir==="BUY"?latestPrice<=setup.sl:latestPrice>=setup.sl;
- let missed=dir==="BUY"?latestPrice>setup.entry+setup.atr*.35:latestPrice<setup.entry-setup.atr*.35;
- let reached=Math.abs(diff)<=setup.atr*.2;
- let msg=setup.invalid;
- if(!msg&&crossed)msg="INVALID — STOP CROSSED";
- else if(!msg&&missed)msg="INVALID — ENTRY MISSED";
- else if(!msg&&setup.age>=6)msg="INVALID — SETUP EXPIRED";
- if(msg){
-  setText("validity",msg);
-  document.getElementById("validity").className="status red";
-  setText("validityNote","This setup is no longer valid. Wait for a fresh signal.");
- }else if(reached){
-  setText("validity","ENTRY ZONE REACHED");
-  document.getElementById("validity").className="status green";
-  setText("validityNote","Price is near the planned entry. Verify the setup on Deriv MT5.");
- }else{
-  setText("validity","PENDING — WAIT");
-  document.getElementById("validity").className="status yellow";
-  setText("validityNote","Wait for price to approach the entry zone. Do not chase price.");
- }
- setText("difference",(diff>=0?"+":"")+fmt(diff));
- setText("age",setup.age+" / 6 M5 candles");
-}
-function makeSetup(direction,price,a){
- let risk=a*1.5;
- setup={
-  direction,entry:price,
-  sl:direction==="BUY"?price-risk:price+risk,
-  tp1:direction==="BUY"?price+risk:price-risk,
-  tp2:direction==="BUY"?price+risk*2:price-risk*2,
-  tp3:direction==="BUY"?price+risk*3:price-risk*3,
-  atr:a,age:0,invalid:null
- };
- setText("direction",direction);
- setText("entry",fmt(setup.entry));
- setText("sl",fmt(setup.sl));
- setText("tp1",fmt(setup.tp1));
- setText("tp2",fmt(setup.tp2));
- setText("tp3",fmt(setup.tp3));
- document.getElementById("signal").textContent=direction+" SETUP";
- document.getElementById("signal").className="status green";
-}
-async function refreshData(){
- if(refreshBusy)return;
- refreshBusy=true;
- try{
-  const [pd,d5,d15]=await Promise.all([
-   getJSON(API.price),getJSON(API.m5),getJSON(API.m15)
-  ]);
-  let p=extractPrice(pd);
-  m5=candlesFrom(d5);m15=candlesFrom(d15);
-  if(!Number.isFinite(p)&&m5.length)p=m5[m5.length-1].close;
-  if(!Number.isFinite(p))throw Error("Price unavailable");
-  latestPrice=p;
-  setText("price",fmt(p));
-  setText("connection",Number.isFinite(extractPrice(pd))?"Market data connected":"Candles only — quote unavailable");
-  setText("m5count",m5.length);
-  setText("m15count",m15.length);
-  setText("updated",new Date().toLocaleTimeString());
-  if(m5.length<55||m15.length<55)throw Error("Not enough candle data");
-  let c5=m5.map(x=>x.close),c15=m15.map(x=>x.close);
-  let e20_15=ema(c15,20),e50_15=ema(c15,50);
-  let e20_5=ema(c5,20),e50_5=ema(c5,50);
-  let rv=rsi(c5),av=atr(m5);
-  setText("atr",fmt(av));
-  let trendUp=e20_15>e50_15,trendDown=e20_15<e50_15;
-  let momUp=e20_5>e50_5,momDown=e20_5<e50_5;
-  let buy=[trendUp,momUp,rv>50,p>e20_5,c5[c5.length-1]>c5[c5.length-5]];
-  let sell=[trendDown,momDown,rv<50,p<e20_5,c5[c5.length-1]<c5[c5.length-5]];
-  renderChecks(["M15 Trend","M5 Momentum","RSI","Price Alignment","Market Structure"],buy,sell);
-  let bc=buy.filter(Boolean).length,sc=sell.filter(Boolean).length;
-  setText("buyCount",bc+" / 5");setText("sellCount",sc+" / 5");
-  setText("trend",trendUp?"BULLISH":trendDown?"BEARISH":"SIDEWAYS");
-  setText("momentum",momUp?"BULLISH":momDown?"BEARISH":"SIDEWAYS");
-  let bar=m5[m5.length-1].time;
-  if(lastBarTime!==null&&bar!==lastBarTime&&setup)setup.age++;
-  lastBarTime=bar;
-  let open=sessionCheck();
-  if(setup){
-   if(!open)invalidate("INVALID — MARKET CLOSED");
-   else if((setup.direction==="BUY"&&!trendUp)||(setup.direction==="SELL"&&!trendDown))
-    invalidate("INVALID — M15 TREND CHANGED");
-  }
-  if(!setup||setup.invalid){
-   if(open&&brokerConfirmed&&bc===5&&sc<5)makeSetup("BUY",p,av);
-   else if(open&&brokerConfirmed&&sc===5&&bc<5)makeSetup("SELL",p,av);
-   else if(!setup){
-    setText("direction","WAIT");setText("signal","WAITING FOR CONFIRMATION");
-    document.getElementById("signal").className="status yellow";
-   }
-  }
-  updateValidity();
- }catch(e){
-  setText("connection","DATA UNAVAILABLE — "+e.message);
-  if(setup)invalidate("DATA UNAVAILABLE");
-  updateValidity();
- }finally{refreshBusy=false}
-}
-updateClock();sessionCheck();
-setInterval(updateClock,1000);
-setInterval(sessionCheck,15000);
-setInterval(refreshData,60000);
-refreshData();
 </script>
 </body>
 </html>
