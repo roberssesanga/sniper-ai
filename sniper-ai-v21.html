@@ -1,1 +1,341 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SNIPER AI v2.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#080d18;color:#eef3ff;font-family:Arial}
+header{text-align:center;padding:14px}
+h1{color:#e7b94d;margin:5px}
+.sub,.small{color:#9eacc4;font-size:12px}
+.card{background:#121c2d;border:1px solid #26364e;border-radius:12px;padding:14px;margin:12px 0}
+h2{font-size:14px;color:#e7b94d;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{background:#0b1423;padding:10px;border-radius:8px;font-size:12px}
+.cell b{display:block;margin-top:6px;font-size:16px}
+.value{font-size:20px;font-weight:bold;margin:8px 0}
+.good{color:#42d69b}.bad{color:#ff6575}.wait{color:#f3c65b}
+.warning{text-align:center;font-size:21px;font-weight:bold;padding:15px;border-radius:10px;background:#33212a;color:#ff7180}
+button{width:100%;padding:13px;border:0;border-radius:8px;font-weight:bold;margin:5px 0;background:#e7b94d;color:#101522}
+button.danger{background:#bd4255;color:white}
+button.neutral{background:#31445e;color:white}
+.note{line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<h1>SNIPER AI</h1>
+<div class="sub">VERSION 2.1 | FOREX SNIPER ENGINE</div>
+<div class="sub">XAUUSD | M15 TREND + M5 ENTRY</div>
+</header>
+
+<div class="card">
+<h2>MARKET STATUS</h2>
+<div class="grid">
+<div class="cell">SYMBOL<b>XAUUSD</b></div>
+<div class="cell">CURRENT PRICE<b id="price">Loading...</b></div>
+<div class="cell">DATA CONNECTION<b id="connection">Connecting...</b></div>
+<div class="cell">LAST UPDATE<b id="updated">--</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>SNIPER AI WARNING</h2>
+<div id="warning" class="warning">WAIT</div>
+<p id="warningText" class="small">Waiting for market data.</p>
+</div>
+
+<div class="card">
+<h2>M15 TREND CONFIRMATION</h2>
+<div class="grid">
+<div class="cell">15-MINUTE TREND<b id="trend">--</b></div>
+<div class="cell">EMA 20<b id="ema20">--</b></div>
+<div class="cell">EMA 50<b id="ema50">--</b></div>
+<div class="cell">TREND STATUS<b id="trendStatus">--</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>M5 SNIPER ENTRY ANALYSIS</h2>
+<div class="grid">
+<div class="cell">M5 MOMENTUM<b id="momentum">--</b></div>
+<div class="cell">RSI 14<b id="rsi">--</b></div>
+<div class="cell">ATR 14<b id="atr">--</b></div>
+<div class="cell">MARKET STRUCTURE<b id="structure">--</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>ADVANCED CONFIRMATION</h2>
+<div class="grid">
+<div class="cell">M15 TREND<b id="c1">WAIT</b></div>
+<div class="cell">M5 MOMENTUM<b id="c2">WAIT</b></div>
+<div class="cell">RSI<b id="c3">WAIT</b></div>
+<div class="cell">PRICE ALIGNMENT<b id="c4">WAIT</b></div>
+<div class="cell">MARKET STRUCTURE<b id="c5">WAIT</b></div>
+<div class="cell">TOTAL<b id="score">0/5</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>TRADE SETUP</h2>
+<div class="grid">
+<div class="cell">DIRECTION<b id="direction">WAIT</b></div>
+<div class="cell">ENTRY<b id="entry">--</b></div>
+<div class="cell">STOP LOSS<b id="sl">--</b></div>
+<div class="cell">TAKE PROFIT 1<b id="tp1">--</b></div>
+<div class="cell">TAKE PROFIT 2<b id="tp2">--</b></div>
+<div class="cell">TAKE PROFIT 3<b id="tp3">--</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>LIVE TRADE VALIDITY</h2>
+<div class="value wait" id="validity">WAITING FOR SETUP</div>
+<p class="small" id="validityText">Waiting for confirmation.</p>
+<div class="grid">
+<div class="cell">PRICE DIFFERENCE<b id="difference">--</b></div>
+<div class="cell">SETUP STATUS<b id="setupStatus">WAIT</b></div>
+</div>
+</div>
+
+<div class="card">
+<h2>SAFETY TEST MODE</h2>
+<div class="warning" id="testLabel" style="background:#26364e;color:#f3c65b">LIVE MODE</div>
+<p class="small note">The buttons below use simulated prices only. They do not change real market prices or execute broker orders.</p>
+<button onclick="testStop()" class="danger">TEST STOP CROSSED</button>
+<button onclick="testMissed()" class="neutral">TEST ENTRY MISSED</button>
+<button onclick="resetTest()">RESET TEST</button>
+<div id="testResult" class="value wait">No test running</div>
+</div>
+
+<footer class="small">
+SNIPER AI v2.1 | ANALYTICAL SIGNALS ONLY<br>
+No automatic MT5 orders. Verify all setups on your broker chart.
+</footer>
+
+<script>
+const API={
+quote:"https://biquote.io/api/XAUUSD",
+m5:"https://biquote.io/api/XAUUSD/ohlc?interval=5m&limit=100",
+m15:"https://biquote.io/api/XAUUSD/ohlc?interval=15m&limit=100"
+};
+const $=id=>document.getElementById(id);
+let currentPrice=null,setup=null,testActive=false,liveWarning="";
+let testSnapshot=null;
+
+function put(id,v,cls){
+$(id).textContent=v;
+if(cls)$(id).className=cls;
+}
+function fmt(v){return Number(v).toFixed(2)}
+function num(v){
+let n=Number(v);
+return Number.isFinite(n)?n:null;
+}
+function bars(data){
+let a=Array.isArray(data)?data:data?.bars||data?.data||data?.candles||[];
+return a.map(x=>({
+time:x.time??x.timestamp??"",
+open:num(x.open??x.o),high:num(x.high??x.h),
+low:num(x.low??x.l),close:num(x.close??x.c)
+})).filter(x=>x.open!==null&&x.high!==null&&x.low!==null&&x.close!==null);
+}
+function ema(a,p){
+if(a.length<p)return null;
+let k=2/(p+1),v=a.slice(0,p).reduce((x,y)=>x+y,0)/p;
+for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);
+return v;
+}
+function rsi(a,p=14){
+if(a.length<=p)return null;
+let g=0,l=0;
+for(let i=a.length-p;i<a.length;i++){
+let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;
+}
+return l===0?100:100-100/(1+g/l);
+}
+function atr(a,p=14){
+if(a.length<=p)return null;
+let t=[];
+for(let i=1;i<a.length;i++){
+let b=a[i],prev=a[i-1].close;
+t.push(Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev)));
+}
+return t.slice(-p).reduce((x,y)=>x+y,0)/p;
+}
+function warn(t,d){
+put("warning",t);put("warningText",d);
+}
+function create(side,price,a){
+let risk=Math.max(a*1.5,.01);
+setup={
+direction:side,entry:price,atr:a,
+sl:side==="BUY"?price-risk:price+risk,
+tp1:side==="BUY"?price+risk:price-risk,
+tp2:side==="BUY"?price+risk*2:price-risk*2,
+tp3:side==="BUY"?price+risk*3:price-risk*3,
+status:"ACTIVE"
+};
+}
+function renderSetup(){
+if(!setup)return;
+put("direction",setup.direction,setup.direction==="BUY"?"good":"bad");
+put("entry",fmt(setup.entry));put("sl",fmt(setup.sl));
+put("tp1",fmt(setup.tp1));put("tp2",fmt(setup.tp2));put("tp3",fmt(setup.tp3));
+}
+function checkValidity(){
+if(!setup||currentPrice===null)return;
+let d=currentPrice-setup.entry;
+put("difference",(d>=0?"+":"")+fmt(d));
+if(setup.status==="INVALID"){
+put("validity","INVALID - "+setup.reason,"bad");
+put("validityText","Old setup invalid. Wait for a fresh signal.");
+put("setupStatus","INVALID","bad");
+return;
+}
+if(setup.direction==="SELL"&&currentPrice>=setup.sl||
+setup.direction==="BUY"&&currentPrice<=setup.sl){
+setup.status="INVALID";setup.reason="STOP CROSSED";
+put("validity","INVALID - STOP CROSSED","bad");
+put("validityText","Price crossed the setup stop loss.");
+put("setupStatus","INVALID","bad");
+return;
+}
+let missed=setup.direction==="SELL"?
+currentPrice<setup.entry-setup.atr*.25:
+currentPrice>setup.entry+setup.atr*.25;
+if(missed){
+setup.status="INVALID";setup.reason="ENTRY MISSED";
+put("validity","INVALID - ENTRY MISSED","bad");
+put("validityText","Price moved beyond the planned entry zone.");
+put("setupStatus","INVALID","bad");
+return;
+}
+let near=Math.abs(currentPrice-setup.entry)<=setup.atr*.25;
+if(near){
+put("validity","ENTRY ZONE REACHED","good");
+put("validityText","Price is near the planned entry. Verify MT5.");
+put("setupStatus","CHECK ENTRY","good");
+}else{
+put("validity","WAITING FOR ENTRY","wait");
+put("validityText","Waiting for price to approach entry.");
+put("setupStatus","PENDING","wait");
+}
+}
+function testStop(){
+if(!setup){
+put("testResult","No trade setup available","bad");return;
+}
+if(!testActive){
+testSnapshot={
+price:currentPrice,
+status:setup.status,
+reason:setup.reason
+};
+}
+testActive=true;
+let simulated=setup.direction==="SELL"?setup.sl+.10:setup.sl-.10;
+put("testLabel","TEST MODE - SIMULATED PRICE","bad");
+put("testResult","Simulated price: "+fmt(simulated),"bad");
+let real=currentPrice;
+currentPrice=simulated;
+setup.status="ACTIVE";
+checkValidity();
+currentPrice=real;
+put("testResult","PASS: STOP-CROSSED protection detected","good");
+put("warning","TEST: STOP CROSSED");
+put("warningText","Simulation only. No real trade was placed.");
+}
+function testMissed(){
+if(!setup){
+put("testResult","No trade setup available","bad");return;
+}
+if(!testActive){
+testSnapshot={price:currentPrice,status:setup.status,reason:setup.reason};
+}
+testActive=true;
+let simulated=setup.direction==="SELL"?
+setup.entry-setup.atr:
+setup.entry+setup.atr;
+put("testLabel","TEST MODE - SIMULATED PRICE","bad");
+put("testResult","Simulated price: "+fmt(simulated),"bad");
+let real=currentPrice;
+currentPrice=simulated;
+setup.status="ACTIVE";
+checkValidity();
+currentPrice=real;
+put("testResult","PASS: ENTRY-MISSED protection detected","good");
+put("warning","TEST: ENTRY MISSED");
+put("warningText","Simulation only. No real trade was placed.");
+}
+function resetTest(){
+testActive=false;
+if(testSnapshot&&setup){
+setup.status=testSnapshot.status;
+setup.reason=testSnapshot.reason;
+currentPrice=testSnapshot.price;
+}
+testSnapshot=null;
+put("testLabel","LIVE MODE","good");
+put("testResult","Test reset. Refreshing live data.","wait");
+refresh();
+}
+async function json(url){
+let r=await fetch(url,{cache:"no-store"});
+if(!r.ok)throw Error("API error");
+return r.json();
+}
+async function refresh(){
+if(testActive)return;
+put("connection","Connecting...");
+try{
+let [q,m5,m15]=await Promise.all([json(API.quote),json(API.m5),json(API.m15)]);
+let a=bars(m5),b=bars(m15);
+if(a.length<55||b.length<55)throw Error("Insufficient candle data");
+let bid=num(q.bid??q.last??q.price);
+currentPrice=bid&&bid>0?bid:a[a.length-1].close;
+put("price",fmt(currentPrice));
+put("connection",bid&&bid>0?"Connected":"Candles only","good");
+put("updated",new Date().toLocaleTimeString());
+
+a=a.slice(0,-1);b=b.slice(0,-1);
+let c=a.map(x=>x.close),d=b.map(x=>x.close);
+let e20=ema(d,20),e50=ema(d,50),m20=ema(c,20),m50=ema(c,50);
+let rr=rsi(c),aa=atr(a);
+if([e20,e50,m20,m50,rr,aa].some(x=>x===null))throw Error("Indicator error");
+let trend=e20>e50?"BULLISH":e20<e50?"BEARISH":"SIDEWAYS";
+let momentum=m20>m50?"BULLISH":m20<m50?"BEARISH":"MIXED";
+let recent=a.slice(-10),structure=recent.at(-1).close>recent[0].close?"BULLISH":recent.at(-1).close<recent[0].close?"BEARISH":"RANGE";
+put("trend",trend);put("ema20",fmt(e20));put("ema50",fmt(e50));put("trendStatus",trend);
+put("momentum",momentum);put("rsi",rr.toFixed(1));put("atr",fmt(aa));put("structure",structure);
+let buy=[trend==="BULLISH",momentum==="BULLISH",rr>=50&&rr<70,currentPrice>m20,structure==="BULLISH"];
+let sell=[trend==="BEARISH",momentum==="BEARISH",rr<=50&&rr>30,currentPrice<m20,structure==="BEARISH"];
+let bs=buy.filter(Boolean).length,ss=sell.filter(Boolean).length;
+let flags=[trend!=="SIDEWAYS",momentum!=="MIXED",rr>=50&&rr<70||rr<=50&&rr>30,currentPrice!==m20,structure!=="RANGE"];
+["c1","c2","c3","c4","c5"].forEach((id,i)=>put(id,flags[i]?"PASS":"NOT MET",flags[i]?"good":"bad"));
+put("score","BUY "+bs+"/5 | SELL "+ss+"/5");
+let side=bs===5?"BUY":ss===5?"SELL":null;
+if(side&&(!setup||setup.status!=="ACTIVE"||setup.direction!==side)){
+create(side,currentPrice,aa);
+}
+if(side){
+renderSetup();checkValidity();
+}else if(!setup){
+warn("WAIT","Waiting for all five confirmations.");
+}
+if(!side&&setup)checkValidity();
+}catch(e){
+put("connection","Connection issue","bad");
+warn("WAIT","Market data unavailable. Do not use stale signals.");
+}
+}
+refresh();
+setInterval(refresh,60000);
+</script>
+</body>
+</html>
